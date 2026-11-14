@@ -165,3 +165,4 @@ class Shipment extends Model
         return $query->where('customer_id', $customerId);
     }
 }
+

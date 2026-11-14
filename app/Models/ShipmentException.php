@@ -92,3 +92,4 @@ class ShipmentException extends Model
         ]);
     }
 }
+

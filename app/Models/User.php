@@ -121,4 +121,20 @@ class User extends Authenticatable
     {
         return $this->role === UserRole::CUSTOMER;
     }
+
+    /**
+     * Get the appropriate dashboard route name for this user.
+     */
+    public function dashboardRoute(): string
+    {
+        return $this->role->dashboardRoute();
+    }
+
+    /**
+     * Get the appropriate dashboard URL for this user.
+     */
+    public function dashboardUrl(): string
+    {
+        return $this->role->dashboardUrl();
+    }
 }

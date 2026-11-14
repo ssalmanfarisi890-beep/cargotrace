@@ -18,3 +18,4 @@ return [
         'medium_max_hours' => (int) env('CARGOTRACE_MEDIUM_THRESHOLD', 24),
     ],
 ];
+

@@ -32,3 +32,4 @@ enum ExceptionType: string
         };
     }
 }
+

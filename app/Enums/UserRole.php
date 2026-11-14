@@ -29,4 +29,28 @@ enum UserRole: string
             self::CUSTOMER => 'Customer',
         };
     }
+
+    /**
+     * Determine the dashboard route name for this role.
+     */
+    public function dashboardRoute(): string
+    {
+        return match ($this) {
+            self::ADMIN => 'admin.dashboard',
+            self::OPERATOR => 'operator.dashboard',
+            self::CUSTOMER => 'customer.dashboard',
+        };
+    }
+
+    /**
+     * Determine the dashboard URL path for this role.
+     */
+    public function dashboardUrl(): string
+    {
+        return match ($this) {
+            self::ADMIN => '/admin/dashboard',
+            self::OPERATOR => '/operator/dashboard',
+            self::CUSTOMER => '/customer/dashboard',
+        };
+    }
 }

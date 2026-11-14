@@ -33,6 +33,9 @@ class VerifyPhase1Command extends Command
     {
         if ($db = $this->option('database')) {
             config(['database.default' => $db]);
+            if ($db === 'sqlite') {
+                config(['database.connections.sqlite.database' => database_path('database.sqlite')]);
+            }
         }
 
         $this->info("============================================================");

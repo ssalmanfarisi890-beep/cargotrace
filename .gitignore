@@ -22,3 +22,14 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Database dumps & local backups
+*.sql
+/database/*.sql
+
+# Scratch & temporary scripts
+/scratch/
+se-metadata.json
+
+# Exclude automated browser test screenshots & audit artifacts
+/public/screenshots/

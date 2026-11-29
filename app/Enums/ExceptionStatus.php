@@ -29,5 +29,33 @@ enum ExceptionStatus: string
             self::RESOLVED => 'Resolved',
         };
     }
-}
 
+    /**
+     * Get valid next statuses for transition.
+     *
+     * @return array<ExceptionStatus>
+     */
+    public function allowedTransitions(): array
+    {
+        return match ($this) {
+            self::OPEN => [self::INVESTIGATING, self::RESOLVED],
+            self::INVESTIGATING => [self::RESOLVED],
+            self::RESOLVED => [],
+        };
+    }
+
+    /**
+     * Check if transition to next status is permitted.
+     */
+    public function canTransitionTo(ExceptionStatus|string $next): bool
+    {
+        if (is_string($next)) {
+            $next = self::tryFrom($next);
+            if (! $next) {
+                return false;
+            }
+        }
+
+        return in_array($next, $this->allowedTransitions(), true);
+    }
+}

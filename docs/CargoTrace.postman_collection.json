@@ -1,0 +1,853 @@
+{
+	"info": {
+		"_postman_id": "cargotrace-rest-api-uas-2026",
+		"name": "CargoTrace REST API (Laravel 12 & Sanctum)",
+		"description": "Comprehensive Postman Collection for CargoTrace: Global Shipment Visibility & Tracking Platform.\n\nIncludes Authentication, Multi-Role RBAC testing, Shipments Management, Tracking Events, Master Data (Carriers & Locations), and Cargo Exceptions.\n\nAll endpoints require `Authorization: Bearer {{token}}` except for `/login` and `/register`. Logging in automatically populates the `token` collection variable via Post-response Tests script.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://127.0.0.1:8000/api",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "shipmentId",
+			"value": "1",
+			"type": "string"
+		},
+		{
+			"key": "exceptionId",
+			"value": "1",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "01. Authentication",
+			"item": [
+				{
+					"name": "Register New Customer",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"New Logistics Client\",\n    \"email\": \"newclient@example.com\",\n    \"password\": \"password\",\n    \"password_confirmation\": \"password\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"register"
+							]
+						},
+						"description": "Registers a new customer account. The system automatically restricts the role to CUSTOMER."
+					},
+					"response": []
+				},
+				{
+					"name": "Login as Admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.token) {",
+									"    pm.collectionVariables.set(\"token\", jsonData.token);",
+									"    console.log(\"Saved Admin token:\", jsonData.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"admin@cargotrace.com\",\n    \"password\": \"password\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"login"
+							]
+						},
+						"description": "Authenticates as System Administrator and saves the Bearer token to {{token}}."
+					},
+					"response": []
+				},
+				{
+					"name": "Login as Operator",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.token) {",
+									"    pm.collectionVariables.set(\"token\", jsonData.token);",
+									"    console.log(\"Saved Operator token:\", jsonData.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"operator@cargotrace.com\",\n    \"password\": \"password\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"login"
+							]
+						},
+						"description": "Authenticates as Logistics Operator and saves the Bearer token to {{token}}."
+					},
+					"response": []
+				},
+				{
+					"name": "Login as Customer 1 (PT Maju Jaya)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.token) {",
+									"    pm.collectionVariables.set(\"token\", jsonData.token);",
+									"    console.log(\"Saved Customer 1 token:\", jsonData.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"customer1@majujaya.com\",\n    \"password\": \"password\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"login"
+							]
+						},
+						"description": "Authenticates as Customer 1 and saves the Bearer token to {{token}}."
+					},
+					"response": []
+				},
+				{
+					"name": "Login as Customer 2 (Global Tech Ltd)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.token) {",
+									"    pm.collectionVariables.set(\"token\", jsonData.token);",
+									"    console.log(\"Saved Customer 2 token:\", jsonData.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"customer2@globaltech.com\",\n    \"password\": \"password\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"login"
+							]
+						},
+						"description": "Authenticates as Customer 2 and saves the Bearer token to {{token}}."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Current Authenticated User",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/user",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"user"
+							]
+						},
+						"description": "Returns current user details, email, and assigned role."
+					},
+					"response": []
+				},
+				{
+					"name": "Logout (Revoke Token)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/logout",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"logout"
+							]
+						},
+						"description": "Revokes current Sanctum personal access token."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "02. Shipments",
+			"item": [
+				{
+					"name": "List Shipments (With Customer Isolation)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/shipments?page=1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"shipments"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								}
+							]
+						},
+						"description": "Returns paginated shipments list. Scoped strictly to customer if authenticated as CUSTOMER."
+					},
+					"response": []
+				},
+				{
+					"name": "Filter Shipments by Status & Delay",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/shipments?status=IN_TRANSIT&is_delayed=1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"shipments"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "IN_TRANSIT"
+								},
+								{
+									"key": "is_delayed",
+									"value": "1"
+								}
+							]
+						},
+						"description": "Filters shipments currently in transit experiencing delays."
+					},
+					"response": []
+				},
+				{
+					"name": "Search Shipment by Tracking Number",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/shipments?search=CT-2026-001",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"shipments"
+							],
+							"query": [
+								{
+									"key": "search",
+									"value": "CT-2026-001"
+								}
+							]
+						},
+						"description": "Finds specific shipment by exact or partial tracking number."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Shipment Details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/shipments/{{shipmentId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"shipments",
+								"{{shipmentId}}"
+							]
+						},
+						"description": "Retrieves complete shipment details, manifest items, carrier, and locations. Protected by ShipmentPolicy."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Shipment with Items (Admin/Operator)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"tracking_number\": \"CT-2026-999\",\n    \"customer_id\": 3,\n    \"carrier_id\": 1,\n    \"origin_location_id\": 1,\n    \"destination_location_id\": 4,\n    \"cargo_category\": \"Electronics\",\n    \"expected_departure\": \"2026-11-20 08:00:00\",\n    \"expected_arrival\": \"2026-11-23 18:00:00\",\n    \"items\": [\n        {\n            \"item_name\": \"Smartphone Batch A\",\n            \"cargo_category\": \"Electronics\",\n            \"quantity\": 100,\n            \"weight\": 2.50\n        },\n        {\n            \"item_name\": \"Tablet Accessories\",\n            \"cargo_category\": \"Electronics\",\n            \"quantity\": 50,\n            \"weight\": 1.20\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/shipments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"shipments"
+							]
+						},
+						"description": "Creates a new shipment with itemized manifest. Automatically sums total weight."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Shipment Schedule (Admin/Operator)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"customer_id\": 3,\n    \"carrier_id\": 1,\n    \"origin_location_id\": 1,\n    \"destination_location_id\": 4,\n    \"cargo_category\": \"Electronics & Machinery\",\n    \"expected_departure\": \"2026-11-20 09:00:00\",\n    \"expected_arrival\": \"2026-11-24 12:00:00\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/shipments/{{shipmentId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"shipments",
+								"{{shipmentId}}"
+							]
+						},
+						"description": "Updates non-delivered shipment parameters."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Shipment (Admin/Operator, CREATED only)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/shipments/{{shipmentId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"shipments",
+								"{{shipmentId}}"
+							]
+						},
+						"description": "Deletes a shipment in CREATED status. Attempting to delete in-transit or delivered shipments returns error."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "03. Tracking Events",
+			"item": [
+				{
+					"name": "Get Tracking Timeline",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/shipments/{{shipmentId}}/tracking",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"shipments",
+								"{{shipmentId}}",
+								"tracking"
+							]
+						},
+						"description": "Retrieves the full chronological list of milestone checkpoints for this shipment."
+					},
+					"response": []
+				},
+				{
+					"name": "Log Checkpoint Event (Admin/Operator)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"IN_TRANSIT\",\n    \"location_id\": 1,\n    \"location_name\": \"Tanjung Priok Hub, Jakarta\",\n    \"latitude\": -6.1023,\n    \"longitude\": 106.8825,\n    \"event_timestamp\": \"2026-11-20 14:30:00\",\n    \"description\": \"Container cleared customs and loaded onto container vessel CTE-01.\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/shipments/{{shipmentId}}/tracking",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"shipments",
+								"{{shipmentId}}",
+								"tracking"
+							]
+						},
+						"description": "Records a milestone checkpoint, updates current status, advances buffer ETA if delayed, and triggers customer alerts."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "04. Master Data - Carriers",
+			"item": [
+				{
+					"name": "List All Carriers",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/carriers",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"carriers"
+							]
+						},
+						"description": "Returns all registered logistics carriers."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Carrier (Admin Only)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Trans-Pacific Express Lines\",\n    \"code\": \"TPE\",\n    \"type\": \"Ocean\",\n    \"description\": \"International container line covering East Asia to South East Asia trade routes.\",\n    \"is_active\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/carriers",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"carriers"
+							]
+						},
+						"description": "Registers a new carrier. Restricted to ADMIN role."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "05. Master Data - Locations",
+			"item": [
+				{
+					"name": "List All Locations",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/locations",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"locations"
+							]
+						},
+						"description": "Returns all geographic logistics hubs and port coordinates."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Location (Admin Only)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Port of Busan International Hub\",\n    \"city\": \"Busan\",\n    \"country\": \"South Korea\",\n    \"latitude\": 35.1028000,\n    \"longitude\": 129.0403000\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/locations",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"locations"
+							]
+						},
+						"description": "Adds a new port or warehouse location with latitude and longitude. Restricted to ADMIN."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "06. Exceptions & Incidents",
+			"item": [
+				{
+					"name": "List Exceptions for Shipment",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/shipments/{{shipmentId}}/exceptions",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"shipments",
+								"{{shipmentId}}",
+								"exceptions"
+							]
+						},
+						"description": "Lists reported incidents and exception logs for the target shipment."
+					},
+					"response": []
+				},
+				{
+					"name": "Report New Exception (Admin/Operator)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"exception_type\": \"CUSTOMS_HOLD\",\n    \"description\": \"Container flagged for selective physical inspection by port authority.\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/shipments/{{shipmentId}}/exceptions",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"shipments",
+								"{{shipmentId}}",
+								"exceptions"
+							]
+						},
+						"description": "Registers a new cargo exception in OPEN state."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Exception Status (Admin/Operator)",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"RESOLVED\",\n    \"resolution_notes\": \"Inspection completed successfully. Custom seal 88291 verified and release permit issued.\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/exceptions/{{exceptionId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"exceptions",
+								"{{exceptionId}}"
+							]
+						},
+						"description": "Updates exception status to INVESTIGATING or RESOLVED. Stamps resolver user ID and timestamp upon resolution."
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

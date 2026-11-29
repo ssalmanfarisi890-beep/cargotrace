@@ -23,8 +23,13 @@ class RoleMiddleware
         }
 
         // Normalize roles to uppercase
-        $allowedRoles = array_map('strtoupper', $roles);
-        $userRole = strtoupper($user->role->value);
+        $allowedRoles = [];
+        foreach ($roles as $r) {
+            foreach (explode(',', $r) as $subRole) {
+                $allowedRoles[] = strtoupper(trim($subRole));
+            }
+        }
+        $userRole = strtoupper($user->role instanceof \BackedEnum ? $user->role->value : (string) $user->role);
 
         if (! in_array($userRole, $allowedRoles, true)) {
             abort(403, 'Unauthorized action.');

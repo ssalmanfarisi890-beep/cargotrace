@@ -33,5 +33,35 @@ enum ShipmentStatus: string
             self::DELIVERED => 'Delivered',
         };
     }
-}
 
+    /**
+     * Get valid next statuses for transition.
+     *
+     * @return array<ShipmentStatus>
+     */
+    public function allowedTransitions(): array
+    {
+        return match ($this) {
+            self::CREATED => [self::BOOKED],
+            self::BOOKED => [self::PICKED_UP],
+            self::PICKED_UP => [self::IN_TRANSIT],
+            self::IN_TRANSIT => [self::IN_TRANSIT, self::DELIVERED],
+            self::DELIVERED => [],
+        };
+    }
+
+    /**
+     * Check if a transition to the next status is permitted.
+     */
+    public function canTransitionTo(ShipmentStatus|string $nextStatus): bool
+    {
+        if (is_string($nextStatus)) {
+            $nextStatus = self::tryFrom($nextStatus);
+            if (! $nextStatus) {
+                return false;
+            }
+        }
+
+        return in_array($nextStatus, $this->allowedTransitions(), true);
+    }
+}

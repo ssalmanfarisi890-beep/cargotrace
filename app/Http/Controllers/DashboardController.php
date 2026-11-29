@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\DelaySeverity;
 use App\Enums\ExceptionStatus;
+use App\Enums\ExceptionType;
 use App\Enums\ShipmentStatus;
 use App\Models\Carrier;
 use App\Models\Location;
@@ -16,7 +18,7 @@ use Illuminate\View\View;
 class DashboardController extends Controller
 {
     /**
-     * Display the Admin Dashboard with system-wide analytics.
+     * Display the Admin Dashboard with system-wide analytics and visual charts.
      */
     public function admin(): View
     {
@@ -25,7 +27,8 @@ class DashboardController extends Controller
             'total_carriers' => Carrier::count(),
             'total_locations' => Location::count(),
             'total_users' => User::count(),
-            'open_exceptions' => ShipmentException::where('status', ExceptionStatus::OPEN)->count(),
+            'delayed_shipments' => Shipment::where('is_delayed', true)->count(),
+            'open_exceptions' => ShipmentException::whereIn('status', [ExceptionStatus::OPEN, ExceptionStatus::INVESTIGATING])->count(),
         ];
 
         $recentShipments = Shipment::with([
@@ -35,7 +38,75 @@ class DashboardController extends Controller
             'destinationLocation',
         ])->latest()->take(6)->get();
 
-        return view('dashboard.admin', compact('stats', 'recentShipments'));
+        // 1. Chart Data: Distribusi Status Pengiriman (Donut Chart)
+        $statusChart = [
+            'labels' => ['Created (Dibuat)', 'Booked (Dipesan)', 'Picked Up (Dijemput)', 'In Transit (Perjalanan)', 'Delivered (Terkirim)'],
+            'data' => [
+                Shipment::where('current_status', ShipmentStatus::CREATED)->count(),
+                Shipment::where('current_status', ShipmentStatus::BOOKED)->count(),
+                Shipment::where('current_status', ShipmentStatus::PICKED_UP)->count(),
+                Shipment::where('current_status', ShipmentStatus::IN_TRANSIT)->count(),
+                Shipment::where('current_status', ShipmentStatus::DELIVERED)->count(),
+            ],
+            'colors' => ['#64748b', '#6366f1', '#f59e0b', '#3b82f6', '#10b981'],
+        ];
+
+        // 2. Chart Data: Analisis Tingkat Keterlambatan & Delay Severity (Bar Chart)
+        $delayChart = [
+            'labels' => ['Tepat Waktu (NONE)', 'Keterlambatan Rendah (LOW)', 'Keterlambatan Sedang (MEDIUM)', 'Keterlambatan Kritis (HIGH)'],
+            'data' => [
+                Shipment::where('delay_severity', DelaySeverity::NONE)->count(),
+                Shipment::where('delay_severity', DelaySeverity::LOW)->count(),
+                Shipment::where('delay_severity', DelaySeverity::MEDIUM)->count(),
+                Shipment::where('delay_severity', DelaySeverity::HIGH)->count(),
+            ],
+            'colors' => ['#10b981', '#f59e0b', '#f97316', '#ef4444'],
+        ];
+
+        // 3. Chart Data: Aktivitas Pengiriman Berdasarkan Waktu (Periode / Bulan)
+        $activityGroup = Shipment::orderBy('expected_departure')
+            ->get(['id', 'expected_departure', 'created_at'])
+            ->groupBy(function ($item) {
+                return $item->expected_departure ? $item->expected_departure->format('M Y') : $item->created_at->format('M Y');
+            });
+        $activityChart = [
+            'labels' => $activityGroup->keys()->values()->toArray(),
+            'data' => $activityGroup->map->count()->values()->toArray(),
+        ];
+
+        // 4. Chart Data: Ringkasan Operasional (Terkirim, Dalam Perjalanan, Mengalami Kendala)
+        $deliveredCount = Shipment::where('current_status', ShipmentStatus::DELIVERED)->count();
+        $inTransitCount = Shipment::whereIn('current_status', [
+            ShipmentStatus::BOOKED,
+            ShipmentStatus::PICKED_UP,
+            ShipmentStatus::IN_TRANSIT,
+        ])->count();
+        $troubledCount = Shipment::where('is_delayed', true)
+            ->orWhereHas('exceptions', fn($q) => $q->whereIn('status', [ExceptionStatus::OPEN, ExceptionStatus::INVESTIGATING]))
+            ->count();
+
+        $operationalChart = [
+            'labels' => ['Terkirim (Delivered)', 'Dalam Perjalanan (In Transit / Aktif)', 'Mengalami Kendala (Delayed / Hold)'],
+            'data' => [$deliveredCount, $inTransitCount, $troubledCount],
+            'colors' => ['#10b981', '#3b82f6', '#ef4444'],
+        ];
+
+        // 5. Chart Data: Beban Kargo Berdasarkan Mitra Carrier
+        $carriers = Carrier::withCount('shipments')->get();
+        $carrierChart = [
+            'labels' => $carriers->pluck('name')->toArray(),
+            'data' => $carriers->pluck('shipments_count')->toArray(),
+        ];
+
+        return view('dashboard.admin', compact(
+            'stats',
+            'recentShipments',
+            'statusChart',
+            'activityChart',
+            'operationalChart',
+            'delayChart',
+            'carrierChart'
+        ));
     }
 
     /**
@@ -47,7 +118,8 @@ class DashboardController extends Controller
             'total_shipments' => Shipment::count(),
             'in_transit' => Shipment::where('current_status', ShipmentStatus::IN_TRANSIT)->count(),
             'picked_up' => Shipment::where('current_status', ShipmentStatus::PICKED_UP)->count(),
-            'open_exceptions' => ShipmentException::where('status', ExceptionStatus::OPEN)->count(),
+            'delayed_shipments' => Shipment::where('is_delayed', true)->count(),
+            'open_exceptions' => ShipmentException::whereIn('status', [ExceptionStatus::OPEN, ExceptionStatus::INVESTIGATING])->count(),
         ];
 
         $operationalShipments = Shipment::with([

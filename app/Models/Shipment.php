@@ -135,16 +135,17 @@ class Shipment extends Model
     public function refreshDelayMetrics(): void
     {
         if ($this->current_eta && $this->expected_arrival) {
-            $diffHours = (int) ceil($this->expected_arrival->diffInHours($this->current_eta, false));
-
-            if ($diffHours > 0) {
-                $this->is_delayed = true;
-                $this->delay_hours = $diffHours;
-                $this->delay_severity = DelaySeverity::fromDelayHours($diffHours);
-            } else {
+            if ($this->current_eta->lte($this->expected_arrival)) {
                 $this->is_delayed = false;
                 $this->delay_hours = 0;
                 $this->delay_severity = DelaySeverity::NONE;
+            } else {
+                $diffMinutes = $this->expected_arrival->diffInMinutes($this->current_eta, false);
+                $diffHours = (int) max(1, ceil($diffMinutes / 60));
+
+                $this->is_delayed = true;
+                $this->delay_hours = $diffHours;
+                $this->delay_severity = DelaySeverity::fromDelayHours($diffHours);
             }
         }
     }
@@ -165,4 +166,3 @@ class Shipment extends Model
         return $query->where('customer_id', $customerId);
     }
 }
-

@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Menjalankan migration (membuat tabel/kolom ke database).
      */
     public function up(): void
     {
@@ -21,7 +21,7 @@ return new class extends Migration
             $table->foreignId('origin_location_id')->constrained('locations')->onDelete('restrict');
             $table->foreignId('destination_location_id')->constrained('locations')->onDelete('restrict');
             $table->string('cargo_category');
-            $table->decimal('total_weight', 10, 2); // weight in kilograms
+            $table->decimal('total_weight', 10, 2); // berat total kargo dalam satuan kilogram (kg)
             $table->dateTime('expected_departure');
             $table->dateTime('expected_arrival');
             $table->dateTime('current_eta');
@@ -31,7 +31,7 @@ return new class extends Migration
             $table->string('delay_severity')->default(DelaySeverity::NONE->value)->index();
             $table->timestamps();
 
-            // Additional indexes for fast query performance
+            // Indeks tambahan untuk mempercepat performa kueri
             $table->index(['customer_id', 'current_status']);
             $table->index(['carrier_id', 'current_status']);
             $table->index(['is_delayed', 'delay_severity']);
@@ -39,7 +39,7 @@ return new class extends Migration
     }
 
     /**
-     * Reverse the migrations.
+     * Membatalkan migration (menghapus tabel/kolom dari database).
      */
     public function down(): void
     {

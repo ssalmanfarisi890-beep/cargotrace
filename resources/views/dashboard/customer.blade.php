@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="space-y-6">
-    <!-- Header banner with Customer Info -->
+    <!-- Banner Header dengan Informasi Pelanggan -->
     <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <div class="flex items-center space-x-3">
@@ -22,7 +22,7 @@
         </div>
     </div>
 
-    <!-- Customer Statistics Cards -->
+    <!-- Kartu Statistik Kargo Pelanggan -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div class="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-[#C59B27]/50 transition-all duration-200 block group">
             <div class="flex items-center justify-between">
@@ -87,7 +87,7 @@
         </div>
     </div>
 
-    <!-- Customer Shipments Table (Strictly isolated by customer_id) -->
+    <!-- Tabel Kargo Pelanggan (Terisolasi ketat berdasarkan customer_id) -->
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
             <h2 class="text-base font-bold text-slate-900">Daftar Portofolio Pengiriman Kargo Anda</h2>

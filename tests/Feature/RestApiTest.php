@@ -37,7 +37,7 @@ class RestApiTest extends TestCase
     }
 
     /**
-     * Test POST /api/register creates user with role CUSTOMER and issues Bearer token.
+     * Menguji POST /api/register membuat user dengan peran CUSTOMER dan menerbitkan token Bearer.
      */
     public function test_api_register_creates_customer_and_issues_token(): void
     {
@@ -46,7 +46,7 @@ class RestApiTest extends TestCase
             'email' => 'api.customer@test.com',
             'password' => 'secret1234',
             'password_confirmation' => 'secret1234',
-            'role' => 'ADMIN', // Tampering attempt: must be ignored, role forced to CUSTOMER
+            'role' => 'ADMIN', // Upaya manipulasi peran: harus diabaikan dan dipaksa menjadi CUSTOMER
         ]);
 
         $response->assertStatus(201)
@@ -64,7 +64,7 @@ class RestApiTest extends TestCase
     }
 
     /**
-     * Test POST /api/login authenticates user and returns Sanctum token.
+     * Menguji POST /api/login mengautentikasi pengguna dan mengembalikan token Sanctum.
      */
     public function test_api_login_authenticates_and_issues_token(): void
     {
@@ -83,7 +83,7 @@ class RestApiTest extends TestCase
     }
 
     /**
-     * Test POST /api/login rejects invalid credentials with 422.
+     * Menguji POST /api/login menolak kredensial yang salah dengan status 422.
      */
     public function test_api_login_rejects_invalid_credentials(): void
     {
@@ -97,7 +97,7 @@ class RestApiTest extends TestCase
     }
 
     /**
-     * Test unauthenticated access to protected API endpoints returns 401.
+     * Menguji akses tanpa autentikasi ke endpoint API terproteksi mengembalikan 401.
      */
     public function test_api_unauthenticated_request_returns_401(): void
     {
@@ -107,7 +107,7 @@ class RestApiTest extends TestCase
     }
 
     /**
-     * Test POST /api/logout invalidates current token.
+     * Menguji POST /api/logout mencabut token yang sedang aktif.
      */
     public function test_api_logout_revokes_token(): void
     {
@@ -122,17 +122,17 @@ class RestApiTest extends TestCase
     }
 
     /**
-     * Test Customer Data Isolation on GET /api/shipments and GET /api/shipments/{id}.
+     * Menguji Isolasi Data Pelanggan pada endpoint GET /api/shipments dan GET /api/shipments/{id}.
      */
     public function test_api_customer_shipments_are_strictly_isolated(): void
     {
         $customer1 = User::where('email', 'customer1@majujaya.com')->firstOrFail();
         $token1 = $customer1->createToken('test_token')->plainTextToken;
 
-        // Customer 1 owns CT-2026-001, Customer 2 owns CT-2026-003
+        // Pelanggan 1 memiliki CT-2026-001, Pelanggan 2 memiliki CT-2026-003
         $shipment3 = Shipment::where('tracking_number', 'CT-2026-003')->firstOrFail();
 
-        // 1. List shipments: must only return shipments owned by Customer 1
+        // 1. Daftar kargo: hanya boleh mengembalikan kargo milik Pelanggan 1
         $listResponse = $this->withHeader('Authorization', "Bearer {$token1}")
             ->getJson('/api/shipments');
 
@@ -142,7 +142,7 @@ class RestApiTest extends TestCase
         $this->assertTrue($trackingNumbers->contains('CT-2026-001'));
         $this->assertFalse($trackingNumbers->contains('CT-2026-003'));
 
-        // 2. Direct ID access to Customer 2 shipment -> 403 Forbidden
+        // 2. Akses langsung ID kargo Pelanggan 2 -> 403 Terlarang (Forbidden)
         $detailResponse = $this->withHeader('Authorization', "Bearer {$token1}")
             ->getJson("/api/shipments/{$shipment3->id}");
 
@@ -150,7 +150,7 @@ class RestApiTest extends TestCase
     }
 
     /**
-     * Test Operator can create shipment with auto weight and tracking number, Customer denied.
+     * Menguji Operator dapat membuat pengiriman dengan kalkulasi berat dan nomor resi otomatis, Customer ditolak.
      */
     public function test_api_operator_can_create_shipment_and_customer_is_denied(): void
     {
@@ -185,12 +185,12 @@ class RestApiTest extends TestCase
             ],
         ];
 
-        // 1. Customer attempt -> 403 Forbidden
+        // 1. Upaya oleh Customer -> 403 Forbidden
         Sanctum::actingAs($customer);
         $customerAttempt = $this->postJson('/api/shipments', $payload);
         $customerAttempt->assertStatus(403);
 
-        // 2. Operator attempt -> 201 Created
+        // 2. Upaya oleh Operator -> 201 Created
         Sanctum::actingAs($operator);
         $operatorResponse = $this->postJson('/api/shipments', $payload);
 
@@ -204,7 +204,7 @@ class RestApiTest extends TestCase
     }
 
     /**
-     * Test Tracking events endpoint and authorization.
+     * Menguji endpoint peristiwa pelacakan dan otorisasi hak akses.
      */
     public function test_api_tracking_events_listing_and_creation(): void
     {
@@ -212,13 +212,13 @@ class RestApiTest extends TestCase
         $operator = User::where('role', UserRole::OPERATOR)->firstOrFail();
         $shipment1 = Shipment::where('tracking_number', 'CT-2026-001')->firstOrFail();
 
-        // Customer can list tracking checkpoints for own shipment
+        // Pelanggan dapat melihat titik pantau pelacakan kargo miliknya
         Sanctum::actingAs($customer1);
         $listResponse = $this->getJson("/api/shipments/{$shipment1->id}/tracking");
         $listResponse->assertStatus(200);
         $this->assertNotEmpty($listResponse->json('data'));
 
-        // Customer cannot create tracking events -> 403 Forbidden
+        // Pelanggan tidak dapat membuat titik pantau pelacakan -> 403 Forbidden
         $custCreate = $this->postJson("/api/shipments/{$shipment1->id}/tracking", [
             'status' => 'DELIVERED',
             'description' => 'Unauthorized checkpoint attempt.',
@@ -228,19 +228,19 @@ class RestApiTest extends TestCase
     }
 
     /**
-     * Test Master Data Carriers & Locations: Admin only creation.
+     * Menguji Data Master Ekspedisi & Lokasi: Pembuatan hanya diizinkan untuk Admin.
      */
     public function test_api_carriers_and_locations_admin_only_creation(): void
     {
         $admin = User::where('role', UserRole::ADMIN)->firstOrFail();
         $operator = User::where('role', UserRole::OPERATOR)->firstOrFail();
 
-        // 1. GET carriers is allowed for authenticated users
+        // 1. GET ekspedisi diizinkan untuk semua pengguna terautentikasi
         Sanctum::actingAs($operator);
         $getCarriers = $this->getJson('/api/carriers');
         $getCarriers->assertStatus(200);
 
-        // 2. Operator attempt to POST carrier -> 403 Forbidden
+        // 2. Upaya Operator menambah ekspedisi -> 403 Forbidden
         $opPostCarrier = $this->postJson('/api/carriers', [
             'name' => 'Fast Cargo',
             'code' => 'FCX',
@@ -248,7 +248,7 @@ class RestApiTest extends TestCase
         ]);
         $opPostCarrier->assertStatus(403);
 
-        // 3. Admin POST carrier -> 201 Created
+        // 3. Admin menambah ekspedisi -> 201 Created
         Sanctum::actingAs($admin);
         $adminPostCarrier = $this->postJson('/api/carriers', [
             'name' => 'Fast Cargo',
@@ -260,7 +260,7 @@ class RestApiTest extends TestCase
         $adminPostCarrier->assertStatus(201)
             ->assertJsonPath('data.code', 'FCX');
 
-        // 4. Operator attempt to POST location -> 403 Forbidden
+        // 4. Upaya Operator menambah lokasi -> 403 Forbidden
         Sanctum::actingAs($operator);
         $opPostLoc = $this->postJson('/api/locations', [
             'name' => 'Depok Logistics Hub',
@@ -271,7 +271,7 @@ class RestApiTest extends TestCase
         ]);
         $opPostLoc->assertStatus(403);
 
-        // 5. Admin POST location -> 201 Created
+        // 5. Admin menambah lokasi -> 201 Created
         Sanctum::actingAs($admin);
         $adminPostLoc = $this->postJson('/api/locations', [
             'name' => 'Depok Logistics Hub',
@@ -285,7 +285,7 @@ class RestApiTest extends TestCase
     }
 
     /**
-     * Test Exceptions listing, creation, and resolution via API.
+     * Menguji daftar, pencatatan, dan penyelesaian kendala kargo melalui API.
      */
     public function test_api_exceptions_lifecycle_and_authorization(): void
     {
@@ -293,12 +293,12 @@ class RestApiTest extends TestCase
         $customer = User::where('email', 'customer1@majujaya.com')->firstOrFail();
         $shipment = Shipment::where('customer_id', $customer->id)->firstOrFail();
 
-        // 1. Customer can list exceptions for own shipment
+        // 1. Pelanggan dapat melihat daftar kendala untuk kargo miliknya
         Sanctum::actingAs($customer);
         $listResponse = $this->getJson("/api/shipments/{$shipment->id}/exceptions");
         $listResponse->assertStatus(200);
 
-        // 2. Customer cannot create exception -> 403 Forbidden
+        // 2. Pelanggan tidak dapat mencatat kendala kargo -> 403 Forbidden
         $custCreate = $this->postJson("/api/shipments/{$shipment->id}/exceptions", [
             'exception_type' => 'DAMAGED',
             'severity' => 'MEDIUM',
@@ -306,7 +306,7 @@ class RestApiTest extends TestCase
         ]);
         $custCreate->assertStatus(403);
 
-        // 3. Operator creates exception -> 201 Created
+        // 3. Operator mencatat kendala kargo -> 201 Created
         Sanctum::actingAs($operator);
         $opCreate = $this->postJson("/api/shipments/{$shipment->id}/exceptions", [
             'exception_type' => 'DAMAGED',
@@ -318,7 +318,7 @@ class RestApiTest extends TestCase
 
         $exceptionId = $opCreate->json('data.id');
 
-        // 4. Operator resolves exception -> 200 OK
+        // 4. Operator menyelesaikan kendala kargo -> 200 OK
         $opResolve = $this->patchJson("/api/exceptions/{$exceptionId}", [
             'status' => 'RESOLVED',
             'notes' => 'New security seal applied after full inventory check confirmed intact.',

@@ -5,7 +5,7 @@
 @push('styles')
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
     <style>
-        /* Dark ocean background for Leaflet container and tiles to avoid white flashes or blank tiles */
+        /* Latar belakang warna samudra gelap untuk kontainer Leaflet agar tidak terjadi kilatan putih atau tile kosong */
         #shipment-map,
         #shipment-map .leaflet-container {
             background-color: #081628 !important;
@@ -13,7 +13,7 @@
         #shipment-map .leaflet-tile {
             transition: opacity 0.15s ease-in-out;
         }
-        /* Leaflet popup customization */
+        /* Kustomisasi tampilan popup Leaflet */
         .leaflet-popup-content-wrapper {
             background: #ffffff;
             border-radius: 0.75rem;
@@ -31,7 +31,7 @@
             background: #ffffff;
             border: 1px solid rgba(11, 31, 58, 0.15);
         }
-        /* Custom scrollbar for tab bar on mobile */
+        /* Scrollbar kustom untuk bilah tab pada tampilan seluler */
         .tab-scroll-container::-webkit-scrollbar {
             height: 4px;
         }
@@ -43,7 +43,7 @@
             border-radius: 9999px;
         }
 
-        /* Custom Logistics Pin Markers */
+        /* Penanda Pin Logistik Kustom */
         .ct-map-pin {
             position: relative;
             display: flex;
@@ -108,7 +108,7 @@
 
 @section('content')
 <div class="space-y-6 max-w-5xl mx-auto">
-    <!-- Top Back Navigation & Header Bar -->
+    <!-- Navigasi Kembali & Bilah Header Atas -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <a href="{{ Auth::user()->isCustomer() ? route('customer.dashboard') : route('shipments.index') }}"
@@ -141,7 +141,7 @@
             </p>
         </div>
 
-        <!-- Delay Status Badge & Action Controls -->
+        <!-- Lencana Status Keterlambatan & Tombol Aksi -->
         <div class="flex items-center space-x-3">
             @if($shipment->is_delayed)
                 <div class="px-4 py-2.5 rounded-lg bg-rose-50 border border-rose-200 text-right">
@@ -183,10 +183,10 @@
         $totalItemsCount = $shipment->items->count();
     @endphp
 
-    <!-- P2.2 & P4.1: TAB NAVIGATION BAR -->
+    <!-- P2.2 & P4.1: BILAH NAVIGASI TAB -->
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-1.5 sm:p-2">
         <nav class="flex space-x-1 sm:space-x-2 overflow-x-auto tab-scroll-container pb-1 sm:pb-0" aria-label="Shipment Sections" role="tablist">
-            <!-- Tab 1: Overview -->
+            <!-- Tab 1: Ikhtisar Pengiriman -->
             <button type="button" role="tab" id="tab-overview" data-target="pane-overview"
                     onclick="switchShipmentTab('overview')"
                     class="tab-btn inline-flex items-center space-x-2 px-3.5 py-2.5 rounded-lg text-xs font-bold transition whitespace-nowrap bg-[#0B1F3A] text-white shadow-xs">
@@ -196,7 +196,7 @@
                 <span>Ringkasan &amp; ETA</span>
             </button>
 
-            <!-- Tab 2: Map & Weather -->
+            <!-- Tab 2: Peta Rute & Cuaca -->
             <button type="button" role="tab" id="tab-map" data-target="pane-map"
                     onclick="switchShipmentTab('map')"
                     class="tab-btn inline-flex items-center space-x-2 px-3.5 py-2.5 rounded-lg text-xs font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100">
@@ -209,7 +209,7 @@
                 @endif
             </button>
 
-            <!-- Tab 3: Tracking History -->
+            <!-- Tab 3: Riwayat Pelacakan -->
             <button type="button" role="tab" id="tab-tracking" data-target="pane-tracking"
                     onclick="switchShipmentTab('tracking')"
                     class="tab-btn inline-flex items-center space-x-2 px-3.5 py-2.5 rounded-lg text-xs font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100">
@@ -222,7 +222,7 @@
                 </span>
             </button>
 
-            <!-- Tab 4: Cargo Items -->
+            <!-- Tab 4: Barang Kargo -->
             <button type="button" role="tab" id="tab-items" data-target="pane-items"
                     onclick="switchShipmentTab('items')"
                     class="tab-btn inline-flex items-center space-x-2 px-3.5 py-2.5 rounded-lg text-xs font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100">
@@ -235,7 +235,7 @@
                 </span>
             </button>
 
-            <!-- Tab 5: Exceptions -->
+            <!-- Tab 5: Kendala & Insiden -->
             <button type="button" role="tab" id="tab-exceptions" data-target="pane-exceptions"
                     onclick="switchShipmentTab('exceptions')"
                     class="tab-btn inline-flex items-center space-x-2 px-3.5 py-2.5 rounded-lg text-xs font-semibold transition whitespace-nowrap text-slate-600 hover:text-slate-900 hover:bg-slate-100">
@@ -257,10 +257,10 @@
     </div>
 
     <!-- ========================================================================= -->
-    <!-- TAB PANE 1: OVERVIEW & ETA ANALYSIS -->
+    <!-- PANEL TAB 1: IKHTISAR & ANALISIS ESTIMASI TIBA (ETA) -->
     <!-- ========================================================================= -->
     <div id="pane-overview" class="tab-pane space-y-6">
-        <!-- Progress Stepper Bar (Reference Image 1 & 2 inspired) -->
+        <!-- Bilah Progres Pengiriman Bertahap (Progress Stepper) -->
         <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
@@ -278,7 +278,7 @@
                 </div>
             </div>
 
-            <!-- Visual Progress Bar -->
+            <!-- Bilah Progres Visual -->
             <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
                 <div class="bg-gradient-to-r from-[#0B1F3A] via-[#0284c7] to-[#C59B27] h-2.5 rounded-full transition-all duration-500"
                      style="width: {{ $mapData['progress_percentage'] ?? 50 }}%;"></div>
@@ -292,9 +292,9 @@
             </div>
         </div>
 
-        <!-- Overview Cards: Route & Timing -->
+        <!-- Kartu Ikhtisar: Rute & Jadwal Pengiriman -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Origin & Destination -->
+            <!-- Asal & Tujuan Pengiriman -->
             <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
                 <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Rute Jalur Transit</h2>
                 <div class="flex items-start justify-between">
@@ -318,7 +318,7 @@
                 </div>
             </div>
 
-            <!-- Schedule & Milestone Times -->
+            <!-- Jadwal & Waktu Tahapan Perjalanan -->
             <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
                 <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Garis Waktu &amp; Milestone ETA</h2>
                 <div class="grid grid-cols-2 gap-3 text-xs">
@@ -338,7 +338,7 @@
             </div>
         </div>
 
-        <!-- ETA & Delay Detection Analysis Panel (Phase 5) -->
+        <!-- Panel Analisis Deteksi Keterlambatan & ETA (Fase 5) -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 gap-2">
                 <div class="flex items-center space-x-2.5">
@@ -353,7 +353,7 @@
                     </div>
                 </div>
 
-                <!-- Severity Badge -->
+                <!-- Lencana Tingkat Keparahan Keterlambatan -->
                 @php
                     $severityBadge = match($shipment->delay_severity->value) {
                         'HIGH' => 'bg-rose-100 text-rose-800 border-rose-300',
@@ -370,7 +370,7 @@
                 </div>
             </div>
 
-            <!-- Metrics Grid -->
+            <!-- Grid Metrik Keterlambatan -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                 <div class="p-3 rounded-lg bg-slate-50 border border-slate-200/80">
                     <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">Rencana Kedatangan</span>
@@ -409,7 +409,7 @@
                 </div>
             </div>
 
-            <!-- Deterministic Explanation Box -->
+            <!-- Kotak Penjelasan Deterministik Keterlambatan -->
             <div class="p-3.5 rounded-lg {{ $shipment->is_delayed ? 'bg-rose-50/70 border border-rose-200/80 text-rose-900' : 'bg-emerald-50/70 border border-emerald-200/80 text-emerald-900' }} text-xs">
                 <div class="flex items-start space-x-2">
                     <span class="font-bold uppercase text-[10px] tracking-wide {{ $shipment->is_delayed ? 'text-rose-700' : 'text-emerald-700' }} block mt-0.5 whitespace-nowrap">
@@ -417,7 +417,11 @@
                     </span>
                     <p class="leading-relaxed">
                         @if($shipment->is_delayed)
-                            Current ETA is <strong>{{ $shipment->delay_hours }} hour(s) later</strong> than Expected Arrival ({{ $shipment->expected_arrival ? $shipment->expected_arrival->format('M d, Y H:i') : '' }}).
+                            @if($shipment->current_eta && $shipment->expected_arrival && $shipment->current_eta->gt($shipment->expected_arrival))
+                                Current ETA is <strong>{{ $shipment->delay_hours }} hour(s) later</strong> than Expected Arrival ({{ $shipment->expected_arrival ? $shipment->expected_arrival->format('M d, Y H:i') : '' }}).
+                            @else
+                                Expected Arrival ({{ $shipment->expected_arrival ? $shipment->expected_arrival->format('M d, Y H:i') : '' }}) has passed by <strong>{{ $shipment->delay_hours }} hour(s)</strong> while shipment status remains <strong>{{ $shipment->current_status->label() }}</strong> and Current ETA has not been updated past the scheduled arrival.
+                            @endif
                             Categorized as <strong>{{ $shipment->delay_severity->label() }}</strong> under configured delay thresholds (Low: &le; {{ config('cargotrace.delay_thresholds.low_max_hours', 6) }}h, Medium: &le; {{ config('cargotrace.delay_thresholds.medium_max_hours', 24) }}h, High: &gt; {{ config('cargotrace.delay_thresholds.medium_max_hours', 24) }}h).
                         @else
                             Current ETA is aligned with or earlier than the scheduled arrival milestone ({{ $shipment->expected_arrival ? $shipment->expected_arrival->format('M d, Y H:i') : '' }}). Transit is progressing on time.
@@ -429,7 +433,7 @@
                 </p>
             </div>
 
-            <!-- Quick Update ETA Form for Admin & Operator (if not DELIVERED) -->
+            <!-- Formulir Pembaruan Cepat ETA untuk Admin & Operator (selama belum DELIVERED) -->
             @can('updateEta', $shipment)
                 <div class="pt-2">
                     <details class="text-xs group" {{ $errors->has('current_eta') || $errors->has('reason') ? 'open' : '' }}>
@@ -482,12 +486,12 @@
     </div>
 
     <!-- ========================================================================= -->
-    <!-- TAB PANE 2: MAP & ROUTE & WEATHER (P4.1 ENHANCED LOGISTICS MAP) -->
+    <!-- PANEL TAB 2: PETA RUTE & CUACA LOGISTIK TERPADU -->
     <!-- ========================================================================= -->
     <div id="pane-map" class="tab-pane space-y-6 hidden">
-        <!-- Shipment Map Visualization Card -->
+        <!-- Kartu Visualisasi Peta Pengiriman -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
-            <!-- Map Header & Metadata Summary -->
+            <!-- Header Peta & Ringkasan Metadata -->
             <div class="flex flex-col md:flex-row md:items-center justify-between pb-3 border-b border-slate-100 gap-3">
                 <div class="flex items-center space-x-2.5">
                     <div class="p-2.5 rounded-xl bg-[#0B1F3A] text-[#C59B27] shadow-sm">
@@ -506,7 +510,7 @@
                     </div>
                 </div>
 
-                <!-- Quick Route Summary Badges -->
+                <!-- Lencana Ringkasan Rute Cepat -->
                 <div class="flex flex-wrap items-center gap-2 text-xs">
                     <div class="px-2.5 py-1 rounded bg-slate-50 border border-slate-200 font-mono text-[11px] text-slate-700">
                         <span class="text-slate-400">Tracking:</span> <strong class="text-[#0B1F3A]">{{ $shipment->tracking_number }}</strong>
@@ -523,7 +527,7 @@
                 </div>
             </div>
 
-            <!-- Last Known Location Banner -->
+            <!-- Banner Lokasi Terakhir Diketahui -->
             <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-2">
                 <div class="flex items-center space-x-2">
                     <span class="flex h-2.5 w-2.5 relative">
@@ -553,7 +557,7 @@
             </div>
 
             @if(!$mapData['has_map_data'])
-                <!-- Empty State Box when no valid coordinates exist (Required by Tests) -->
+                <!-- Tampilan Kosong jika koordinat lokasi tidak tersedia (Dibutuhkan untuk Pengujian) -->
                 <div class="p-8 text-center bg-slate-50 rounded-xl border border-dashed border-slate-300 space-y-3">
                     <div class="mx-auto w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -569,9 +573,9 @@
                     </div>
                 </div>
             @else
-                <!-- Leaflet Interactive Map Container with Floating Overlays -->
+                <!-- Kontainer Peta Interaktif Leaflet dengan Lapisan Overlay -->
                 <div class="relative rounded-xl overflow-hidden border border-slate-300 shadow-md">
-                    <!-- Layer Switcher Button Group (Top Right, matching Reference Images 1 & 2) -->
+                    <!-- Tombol Pengalih Lapisan Peta / Layer Switcher (Kanan Atas) -->
                     <div class="absolute top-3 right-3 z-[1000] flex items-center bg-[#0B1F3A]/90 p-1 rounded-xl shadow-lg border border-white/20 backdrop-blur-md">
                         <button type="button" id="btn-layer-map" onclick="window.switchTileLayer('map')"
                                 class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1.5 bg-[#C59B27] text-[#0B1F3A] shadow-xs">
@@ -589,7 +593,7 @@
                         </button>
                     </div>
 
-                    <!-- Offline/Tile Error Warning Overlay -->
+                    <!-- Lapisan Peringatan Kesalahan Pemuatan Tile Peta -->
                     <div id="map-tile-warning" class="hidden absolute top-14 right-3 z-[1000] bg-amber-50/95 border border-amber-200 text-amber-800 text-[11px] px-3 py-1.5 rounded-md shadow-md flex items-center space-x-1.5 backdrop-blur-sm">
                         <svg class="w-4 h-4 text-amber-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
@@ -597,10 +601,10 @@
                         <span>Ubin peta OpenStreetMap lambat atau jaringan offline. Marker tetap terplot.</span>
                     </div>
 
-                    <!-- Map Div (ID shipment-map strictly preserved for tests) -->
+                    <!-- Elemen Peta Div (ID shipment-map dipertahankan untuk kebutuhan pengujian) -->
                     <div id="shipment-map" class="h-[440px] sm:h-[480px] md:h-[540px] w-full bg-[#081628] z-10" style="background-color: #081628 !important;"></div>
 
-                    <!-- Floating Map Legend Overlay (Bottom Left, matching Reference Images 1 & 2) -->
+                    <!-- Overlay Legenda Peta Melayang (Kiri Bawah) -->
                     <div class="absolute bottom-4 left-4 z-[1000] bg-[#0B1F3A]/90 backdrop-blur-md border border-white/15 rounded-xl p-3 text-white shadow-xl max-w-xs hidden sm:block">
                         <div class="text-[10px] font-bold uppercase tracking-wider text-[#C59B27] mb-2 flex items-center justify-between">
                             <span>Legenda Peta (Map Legend)</span>
@@ -630,7 +634,7 @@
                         </div>
                     </div>
 
-                    <!-- Floating Facility Preview Card (Bottom Right, matching Reference Image 2) -->
+                    <!-- Kartu Pratinjau Fasilitas Aktif Melayang (Kanan Bawah) -->
                     @if($mapData['latest_location'])
                         <div id="floating-facility-card"
                              class="absolute bottom-4 right-4 z-[1000] bg-[#0B1F3A]/90 backdrop-blur-md border border-white/15 rounded-xl p-3 text-white shadow-xl max-w-xs hidden md:flex items-center space-x-3 cursor-pointer hover:border-[#C59B27] transition"
@@ -663,9 +667,9 @@
                     @endif
                 </div>
 
-                <!-- 4 KPI Metrics Bar under Map (Matching Reference Images 1 & 2) -->
+                <!-- Baris 4 Kartu Metrik KPI di Bawah Peta -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
-                    <!-- Card 1: Route & Distance -->
+                    <!-- Kartu 1: Rute & Estimasi Jarak Tempuh -->
                     <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex items-center space-x-3">
                         <div class="w-9 h-9 rounded-lg bg-[#0B1F3A]/10 text-[#0B1F3A] flex items-center justify-center flex-shrink-0">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -683,7 +687,7 @@
                         </div>
                     </div>
 
-                    <!-- Card 2: Cargo Total Weight -->
+                    <!-- Kartu 2: Total Berat Muatan Kargo -->
                     <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex items-center space-x-3">
                         <div class="w-9 h-9 rounded-lg bg-amber-500/10 text-amber-700 flex items-center justify-center flex-shrink-0">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -701,7 +705,7 @@
                         </div>
                     </div>
 
-                    <!-- Card 3: Schedule Status -->
+                    <!-- Kartu 3: Status Ketepatan Jadwal -->
                     <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex items-center space-x-3">
                         <div class="w-9 h-9 rounded-lg {{ $shipment->is_delayed ? 'bg-rose-500/10 text-rose-700' : 'bg-emerald-500/10 text-emerald-700' }} flex items-center justify-center flex-shrink-0">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -719,7 +723,7 @@
                         </div>
                     </div>
 
-                    <!-- Card 4: Weather at Destination / Location -->
+                    <!-- Kartu 4: Kondisi Cuaca di Lokasi / Tujuan -->
                     <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex items-center space-x-3">
                         <div class="w-9 h-9 rounded-lg bg-sky-500/10 text-sky-700 flex items-center justify-center flex-shrink-0 text-base">
                             {{ $weather['icon'] ?? '🌤️' }}
@@ -741,9 +745,9 @@
                     </div>
                 </div>
 
-                <!-- Bottom Legend & Skipped Events Notice (Maintains test requirement) -->
+                <!-- Legenda Bawah & Catatan Titik Dilewati (Memenuhi kebutuhan pengujian) -->
                 <div class="space-y-2 pt-1 text-xs">
-                    <!-- Standard Legend (Mobile & Accessibility fallback) -->
+                    <!-- Legenda Standar (Cadangan untuk perangkat seluler & aksesibilitas) -->
                     <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-2.5 rounded-lg border border-slate-200 text-[11px] text-slate-700">
                         <div class="font-semibold text-slate-900 flex items-center space-x-1">
                             <span>Legenda Peta:</span>
@@ -772,7 +776,7 @@
                         </div>
                     </div>
 
-                    <!-- Bottom Note & Skipped Events Notice (Strictly checked in tests) -->
+                    <!-- Catatan Kaki & Pemberitahuan Titik Dilewati (Diuji ketat dalam pengujian otomatis) -->
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between text-[11px] text-slate-500 gap-1 pt-1">
                         <p>
                             <span class="font-medium text-slate-700">Catatan:</span>
@@ -791,7 +795,7 @@
             @endif
         </div>
 
-        <!-- Real-Time Weather Context (Phase 8: Open-Meteo Integration) -->
+        <!-- Konteks Cuaca Terkini (Integrasi Open-Meteo) -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 gap-2">
                 <div class="flex items-center space-x-2.5">
@@ -817,9 +821,9 @@
             </div>
 
             @if($weather['is_available'])
-                <!-- Weather Metrics Grid -->
+                <!-- Grid Parameter Cuaca -->
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                    <!-- Condition -->
+                    <!-- Kondisi Cuaca -->
                     <div class="p-3 rounded-lg bg-slate-50 border border-slate-200/80 flex items-center space-x-3">
                         <span class="text-2xl">{{ $weather['icon'] ?? '🌤️' }}</span>
                         <div>
@@ -829,7 +833,7 @@
                         </div>
                     </div>
 
-                    <!-- Temperature -->
+                    <!-- Suhu Udara -->
                     <div class="p-3 rounded-lg bg-slate-50 border border-slate-200/80">
                         <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">Suhu Permukaan</span>
                         <span class="text-sm font-bold text-slate-900 font-mono mt-0.5 block">
@@ -838,7 +842,7 @@
                         <span class="text-[11px] text-slate-500">2-meter ambient reading</span>
                     </div>
 
-                    <!-- Wind Speed -->
+                    <!-- Kecepatan Angin -->
                     <div class="p-3 rounded-lg bg-slate-50 border border-slate-200/80">
                         <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block">Kecepatan Angin</span>
                         <span class="text-sm font-bold text-slate-900 font-mono mt-0.5 block">
@@ -848,7 +852,7 @@
                     </div>
                 </div>
 
-                <!-- Adverse Weather Warning Banner -->
+                <!-- Peringatan Potensi Cuaca Ekstrem / Buruk -->
                 @if($weather['is_adverse'])
                     <div class="p-3.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start space-x-2.5">
                         <svg class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
@@ -861,7 +865,7 @@
                     </div>
                 @endif
             @else
-                <!-- Fallback Info Box when weather data is unavailable -->
+                <!-- Kotak Informasi Cadangan jika data cuaca tidak tersedia -->
                 <div class="p-4 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-start space-x-2.5">
                     <svg class="w-5 h-5 text-slate-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -873,7 +877,7 @@
                 </div>
             @endif
 
-            <!-- Footer Explanatory Note & Mandatory Attribution -->
+            <!-- Catatan Penjelas Kaki & Atribusi Layanan Terbuka -->
             <div class="pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between text-[11px] text-slate-400 gap-1">
                 <p>
                     <span class="font-medium text-slate-500">Catatan:</span> Informasi cuaca hanya sebagai konteks informasi operasional, bukan penentu otomatis keterlambatan kiriman.
@@ -886,10 +890,10 @@
     </div>
 
     <!-- ========================================================================= -->
-    <!-- TAB PANE 3: TRACKING TIMELINE & MILESTONES (P4.1 ENHANCED LOGISTICS ICONS) -->
+    <!-- PANEL TAB 3: KRONOLOGI PELACAKAN & TITIK PANTAU (MILESTONES) -->
     <!-- ========================================================================= -->
     <div id="pane-tracking" class="tab-pane space-y-6 hidden">
-        <!-- Tracking Timeline & Multi-City Milestone Checkpoints -->
+        <!-- Kronologi Pelacakan & Titik Pantau Lintas Kota -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-2">
                 <div>
@@ -901,7 +905,7 @@
                 </div>
             </div>
 
-            <!-- Vertical Timeline (Chronological: event_timestamp asc, id asc) -->
+            <!-- Garis Waktu Vertikal (Kronologis berurutan waktu) -->
             <div class="relative pl-7 space-y-6 before:absolute before:left-3 before:top-3 before:bottom-3 before:w-0.5 before:bg-slate-200">
                 @php
                     $sortedEvents = $shipment->trackingEvents->sortBy([
@@ -936,7 +940,7 @@
                     @endphp
 
                     <div class="relative group">
-                        <!-- Timeline Dot / Logistics Node Indicator -->
+                        <!-- Titik Indikator Simpul Node Garis Waktu -->
                         <div class="absolute -left-7 top-1.5 w-6 h-6 rounded-full {{ $dotColor }} -translate-x-1/2 flex items-center justify-center text-white text-[11px] shadow-sm">
                             @if($event->status->value === 'DELIVERED')
                                 <span>✓</span>
@@ -950,7 +954,7 @@
                         </div>
 
                         <div class="bg-slate-50/70 hover:bg-slate-50 rounded-lg p-4 border border-slate-200/80 transition space-y-2 {{ $isLastEvent ? 'ring-1 ring-[#C59B27]/40 bg-amber-50/20' : '' }}">
-                            <!-- Event Header -->
+                            <!-- Header Peristiwa Pelacakan -->
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div class="flex items-center space-x-2">
                                     <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border {{ $badgeClasses }}">
@@ -978,10 +982,10 @@
                                 </div>
                             </div>
 
-                            <!-- Event Remarks / Description -->
+                            <!-- Catatan / Deskripsi Peristiwa Pelacakan -->
                             <p class="text-xs text-slate-700 leading-relaxed">{{ $event->description }}</p>
 
-                            <!-- Admin Only: Correction / Edit Remarks -->
+                            <!-- Khusus Admin: Koreksi / Edit Catatan Pelacakan -->
                             @can('manageTrackingEvent', \App\Models\Shipment::class)
                                 <div class="pt-2 border-t border-slate-200/60 flex items-center justify-end">
                                     <details class="group/edit text-xs">
@@ -1019,7 +1023,7 @@
                 @endforelse
             </div>
 
-            <!-- Add Tracking Event Form (Admin & Operator only, when status is not DELIVERED) -->
+            <!-- Formulir Penambahan Titik Pantau (Khusus Admin & Operator, saat belum DELIVERED) -->
             @can('addTrackingEvent', $shipment)
                 @php
                     $allowedTransitions = $shipment->current_status->allowedTransitions();
@@ -1049,7 +1053,7 @@
                                 @csrf
 
                                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                                    <!-- Status Transition Dropdown (Strictly filtered by allowedTransitions) -->
+                                    <!-- Pilihan Perubahan Status (Difilter ketat sesuai alur yang diperbolehkan) -->
                                     <div>
                                         <label for="status" class="block text-xs font-semibold text-slate-700 mb-1">
                                             Status Berikutnya <span class="text-rose-500">*</span>
@@ -1067,7 +1071,7 @@
                                         @enderror
                                     </div>
 
-                                    <!-- Checkpoint Location Dropdown -->
+                                    <!-- Pilihan Lokasi Titik Pantau (Checkpoint) -->
                                     <div>
                                         <label for="location_id" class="block text-xs font-semibold text-slate-700 mb-1">
                                             Hub / Lokasi Titik Pantau <span class="text-rose-500">*</span>
@@ -1086,7 +1090,7 @@
                                         @enderror
                                     </div>
 
-                                    <!-- Event Timestamp -->
+                                    <!-- Waktu Kejadian Titik Pantau -->
                                     <div>
                                         <label for="event_timestamp" class="block text-xs font-semibold text-slate-700 mb-1">
                                             Tanggal &amp; Waktu Titik Pantau <span class="text-rose-500">*</span>
@@ -1099,7 +1103,7 @@
                                         @enderror
                                     </div>
 
-                                    <!-- Optional Adjusted ETA -->
+                                    <!-- Penyesuaian Estimasi Tiba (ETA Opsional) -->
                                     <div>
                                         <label for="new_eta" class="block text-xs font-semibold text-slate-700 mb-1">
                                             Penyesuaian ETA &mdash; <span class="text-slate-400 font-normal">Opsional</span>
@@ -1114,7 +1118,7 @@
                                     </div>
                                 </div>
 
-                                <!-- Remarks / Operational Description -->
+                                <!-- Catatan / Deskripsi Operasional -->
                                 <div>
                                     <label for="description" class="block text-xs font-semibold text-slate-700 mb-1">
                                         Operational Remarks / Activity Log <span class="text-rose-500">*</span>
@@ -1154,10 +1158,10 @@
     </div>
 
     <!-- ========================================================================= -->
-    <!-- TAB PANE 4: CARGO ITEMS -->
+    <!-- PANEL TAB 4: DAFTAR BARANG KARGO -->
     <!-- ========================================================================= -->
     <div id="pane-items" class="tab-pane space-y-6 hidden">
-        <!-- Cargo Items Table -->
+        <!-- Tabel Daftar Barang Kargo -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <h2 class="text-sm font-bold text-slate-900">Daftar Barang Kargo Konsinyasi</h2>
@@ -1215,10 +1219,10 @@
     </div>
 
     <!-- ========================================================================= -->
-    <!-- TAB PANE 5: EXCEPTIONS & INCIDENTS -->
+    <!-- PANEL TAB 5: KENDALA & INSIDEN KARGO -->
     <!-- ========================================================================= -->
     <div id="pane-exceptions" class="tab-pane space-y-6 hidden">
-        <!-- Shipment Exceptions Section (Phase 6) -->
+        <!-- Bagian Kendala & Insiden Kargo -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-2">
                 <div>
@@ -1239,7 +1243,7 @@
                 </div>
             </div>
 
-            <!-- Exceptions List -->
+            <!-- Daftar Kendala Kargo -->
             <div class="space-y-3">
                 @forelse($shipment->exceptions as $exception)
                     @php
@@ -1283,12 +1287,12 @@
                             </div>
                         </div>
 
-                        <!-- Exception Description & Note Log -->
+                        <!-- Deskripsi Kendala & Catatan Penanganan -->
                         <div class="text-xs text-slate-700 whitespace-pre-line leading-relaxed bg-white p-3 rounded border border-slate-200/60 font-sans">
                             {{ $exception->description }}
                         </div>
 
-                        <!-- Reporter / Resolver Metadata -->
+                        <!-- Metadata Pelapor & Penangan Insiden -->
                         <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-1 border-t border-slate-100">
                             <div>
                                 Dicatat oleh: <strong class="text-slate-700">{{ $exception->creator?->name ?? 'System' }}</strong>
@@ -1317,7 +1321,7 @@
                 @endforelse
             </div>
 
-            <!-- Add Exception Form (Admin & Operator only) -->
+            <!-- Formulir Pencatatan Kendala Baru (Khusus Admin & Operator) -->
             @can('create', \App\Models\ShipmentException::class)
                 <div class="pt-4 border-t border-slate-200">
                     <details class="text-xs group" {{ $errors->has('exception_type') || $errors->has('severity') || $errors->has('description') ? 'open' : '' }}>
@@ -1333,7 +1337,7 @@
                             @csrf
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <!-- Exception Type -->
+                                <!-- Jenis Kendala -->
                                 <div>
                                     <label for="exception_type" class="block text-xs font-semibold text-slate-700 mb-1">
                                         Jenis Insiden / Kendala <span class="text-rose-500">*</span>
@@ -1351,7 +1355,7 @@
                                     @enderror
                                 </div>
 
-                                <!-- Severity -->
+                                <!-- Tingkat Keparahan -->
                                 <div>
                                     <label for="severity" class="block text-xs font-semibold text-slate-700 mb-1">
                                         Tingkat Keparahan <span class="text-rose-500">*</span>
@@ -1370,7 +1374,7 @@
                                 </div>
                             </div>
 
-                            <!-- Description -->
+                            <!-- Deskripsi Kendala -->
                             <div>
                                 <label for="exception_description" class="block text-xs font-semibold text-slate-700 mb-1">
                                     Deskripsi Insiden &amp; Temuan Awal <span class="text-rose-500">*</span>
@@ -1399,14 +1403,14 @@
 
 @push('scripts')
 <script>
-    // Tab switching controller with Leaflet invalidation & hash sync
+    // Pengendali pergantian tab dengan sinkronisasi URL hash & render ulang peta Leaflet
     window.switchShipmentTab = function (tabKey) {
         const validTabs = ['overview', 'map', 'tracking', 'items', 'exceptions'];
         if (!validTabs.includes(tabKey)) {
             tabKey = 'overview';
         }
 
-        // Toggle panes
+        // Tampilkan panel tab yang aktif
         document.querySelectorAll('.tab-pane').forEach(function (pane) {
             pane.classList.add('hidden');
         });
@@ -1415,7 +1419,7 @@
             activePane.classList.remove('hidden');
         }
 
-        // Toggle button states
+        // Perbarui gaya tampilan tombol tab yang aktif
         document.querySelectorAll('.tab-btn').forEach(function (btn) {
             btn.classList.remove('bg-[#0B1F3A]', 'text-white', 'shadow-xs');
             btn.classList.add('text-slate-600', 'hover:text-slate-900', 'hover:bg-slate-100');
@@ -1437,7 +1441,7 @@
             }
         }
 
-        // Multi-stage Leaflet resize triggers when Map tab is displayed
+        // Picu penyesuaian ukuran peta Leaflet saat tab Peta ditampilkan
         if (tabKey === 'map' && window.leafletMapInstance) {
             setTimeout(function () {
                 window.leafletMapInstance.invalidateSize();
@@ -1450,14 +1454,14 @@
             }, 250);
         }
 
-        // Update URL hash without scrolling
+        // Perbarui hash URL tanpa menggulir layar
         if (window.history && window.history.replaceState) {
             window.history.replaceState(null, null, '#' + tabKey);
         }
     };
 
     document.addEventListener('DOMContentLoaded', function () {
-        // Automatically switch to tab based on URL hash or validation errors
+        // Beralih ke tab secara otomatis berdasarkan URL hash atau kesalahan validasi
         let initialTab = 'overview';
         const hash = window.location.hash.replace('#', '');
         if (['overview', 'map', 'tracking', 'items', 'exceptions'].includes(hash)) {
@@ -1506,7 +1510,7 @@
                 return String(text).replace(/[&<>"']/g, function(m) { return map[m]; });
             }
 
-            // Enterprise Popup HTML Builder
+            // Pembuat elemen HTML popup informasi penanda peta
             function createPopupHtml(roleTitle, locationName, facilityType, status, timestamp, coords, description) {
                 let badgeColor = '#0B1F3A';
                 if (status === 'DELIVERED') badgeColor = '#059669';
@@ -1545,9 +1549,9 @@
                 `;
             }
 
-            // Custom Pin Marker Factory
+            // Fungsi pembuat ikon penanda pin peta kustom
             function createPinIcon(config) {
-                // config: { color, borderColor, tagText, tagBg, tagTextCol, iconSvg, hasPulse }
+                // konfigurasi: { color, borderColor, tagText, tagBg, tagTextCol, iconSvg, hasPulse }
                 let pulseHtml = config.hasPulse ? `<div class="ct-pin-halo"></div>` : '';
                 let tagHtml = config.tagText ? `
                     <div class="ct-pin-tag ${config.tagBg} ${config.tagTextCol} border ${config.tagBorder}">
@@ -1576,7 +1580,7 @@
                 });
             }
 
-            // SVG Icons for pins
+            // Ikon visual SVG untuk pin peta
             const icons = {
                 origin: `<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>`,
                 checkpoint: `<svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor"/></svg>`,
@@ -1586,7 +1590,7 @@
                 truck: `<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/></svg>`
             };
 
-            // Initialize Leaflet map
+            // Inisialisasi peta Leaflet
             const map = L.map('shipment-map', {
                 zoomControl: true,
                 attributionControl: true,
@@ -1595,8 +1599,8 @@
             });
             window.leafletMapInstance = map;
 
-            // Multi-tile layer setup
-            // 1. OpenStreetMap (Primary default zero-dependency basemap without API key requirement)
+            // Konfigurasi lapisan multi-tile peta
+            // 1. OpenStreetMap (Peta dasar default tanpa ketergantungan API key)
             const osmStandardLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 subdomains: ['a', 'b', 'c'],
                 maxNativeZoom: 19,
@@ -1604,7 +1608,7 @@
                 attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
             });
 
-            // 2. Esri World Imagery (Satellite tiles with overzoom & placeholder filtering)
+            // 2. Citra Satelit Esri World Imagery (dengan fitur overzoom & filter tile kosong)
             const esriSatelliteLayer = L.tileLayer('https://{s}.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
                 subdomains: ['server', 'services'],
                 maxNativeZoom: 18,
@@ -1614,7 +1618,7 @@
                 attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and GIS User Community'
             });
 
-            // Suppress Esri 2521-byte blank placeholder tiles in open ocean/deep sea where no satellite photos exist
+            // Abaikan tile kosong Esri 2521-byte di perairan laut dalam yang tidak memiliki foto satelit
             esriSatelliteLayer.on('tileload', function(e) {
                 const tile = e.tile;
                 if (!tile || !tile.naturalWidth) return;
@@ -1627,17 +1631,17 @@
                     ctx.drawImage(tile, 10, 10, 1, 1, 1, 0, 1, 1);
                     const p1 = ctx.getImageData(0, 0, 1, 1).data;
                     const p2 = ctx.getImageData(1, 0, 1, 1).data;
-                    // Esri placeholder tile is solid light gray (R:237 G:237 B:237)
+                    // Tile placeholder kosong Esri berwarna abu-abu muda polos (R:237 G:237 B:237)
                     if (p1[0] >= 234 && p1[0] <= 240 && p1[1] >= 234 && p1[1] <= 240 && p1[2] >= 234 && p1[2] <= 240 &&
                         p2[0] >= 200 && p2[0] <= 240 && p2[1] >= 200 && p2[1] <= 240 && p2[2] >= 200 && p2[2] <= 240) {
                         tile.style.opacity = '0';
                     }
                 } catch (err) {
-                    // Graceful fallback if cross-origin or canvas read is blocked
+                    // Fallback penanganan jika akses cross-origin atau pembacaan canvas terhalang
                 }
             });
 
-            // 3. Optional CARTO Voyager (Only activated when CARTO_BASEMAP_KEY is provided in .env)
+            // 3. CARTO Voyager opsional (Hanya diaktifkan jika CARTO_BASEMAP_KEY diatur di .env)
             let cartoVoyagerLayer = null;
             if (mapData.has_carto_key && mapData.carto_key) {
                 cartoVoyagerLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?api_key=' + encodeURIComponent(mapData.carto_key), {
@@ -1648,12 +1652,12 @@
                 });
             }
 
-            // Primary default basemap: OpenStreetMap (or CARTO Voyager if key is supplied)
+            // Peta dasar utama: OpenStreetMap (atau CARTO Voyager jika key disediakan)
             const activeMapLayer = cartoVoyagerLayer ? cartoVoyagerLayer : osmStandardLayer;
             activeMapLayer.addTo(map);
             let activeLayerKey = 'map';
 
-            // Tile Error Handling
+            // Penanganan kesalahan pemuatan tile peta
             const tileFailures = { map: 0, satellite: 0 };
             function setupTileErrorHandler(layer, key) {
                 if (!layer) return;
@@ -1673,7 +1677,7 @@
                 setupTileErrorHandler(cartoVoyagerLayer, 'map');
             }
 
-            // Layer Switcher Controller
+            // Pengendali pergantian layer peta (Peta Jalan vs Citra Satelit)
             window.switchTileLayer = function(layerKey) {
                 const btnMap = document.getElementById('btn-layer-map');
                 const btnSat = document.getElementById('btn-layer-satellite');
@@ -1714,7 +1718,7 @@
             const boundsGroup = [];
             let latestMarkerInstance = null;
 
-            // 1. Origin Marker
+            // 1. Penanda Lokasi Asal Pengiriman
             let originMarker = null;
             if (mapData.origin && mapData.origin.is_valid) {
                 const originLatLng = [mapData.origin.latitude, mapData.origin.longitude];
@@ -1742,7 +1746,7 @@
                 ));
             }
 
-            // 2. Destination Marker
+            // 2. Penanda Lokasi Tujuan Pengiriman
             let destMarker = null;
             if (mapData.destination && mapData.destination.is_valid) {
                 const destLatLng = [mapData.destination.latitude, mapData.destination.longitude];
@@ -1770,7 +1774,7 @@
                 ));
             }
 
-            // 3. Tracking Checkpoints Markers & Polyline
+            // 3. Penanda Titik Pantau & Garis Rute Pengiriman (Polyline)
             const eventLatLngs = [];
             const eventsCount = mapData.events.length;
 
@@ -1782,7 +1786,7 @@
                 const isLatest = index === eventsCount - 1;
 
                 if (isLatest) {
-                    // Current Position: Gold & Navy with Radar Wave Halo (matching Reference Images 1 & 2)
+                    // Posisi Saat Ini: Emas & Biru Tua dengan Efek Radar Berkedip
                     let activeIcon = icons.ship;
                     if (event.facility_icon === 'plane') activeIcon = icons.plane;
                     else if (event.facility_icon === 'truck') activeIcon = icons.truck;
@@ -1809,7 +1813,7 @@
                         event.description
                     )).openPopup();
                 } else {
-                    // Checkpoint: Sky Blue Pin
+                    // Titik Pantau: Pin Berwarna Biru Langit
                     const checkpointIcon = createPinIcon({
                         color: '#0284c7',
                         borderColor: '#ffffff',
@@ -1837,13 +1841,13 @@
                 originMarker.openPopup();
             }
 
-            // Transit Polyline (Cyan / Deep Navy Dashed Route Line with shadow glow)
+            // Garis Rute Perjalanan (Garis Putus-Putus dengan Bayangan Halus)
             const polylinePoints = (mapData.transit_route_coordinates && mapData.transit_route_coordinates.length >= 2)
                 ? mapData.transit_route_coordinates
                 : eventLatLngs;
 
             if (polylinePoints.length >= 2) {
-                // Subtle Glow Shadow Line
+                // Garis bayangan efek pendar rute
                 L.polyline(polylinePoints, {
                     color: '#38bdf8',
                     weight: 8,
@@ -1851,7 +1855,7 @@
                     lineJoin: 'round'
                 }).addTo(map);
 
-                // High-Contrast Dashed Transit Polyline (matching Reference Image 1 & 2)
+                // Garis rute utama bergaris putus-putus kontras tinggi
                 L.polyline(polylinePoints, {
                     color: '#0284c7',
                     weight: 3.5,
@@ -1861,7 +1865,7 @@
                 }).addTo(map);
             }
 
-            // Fit Bounds
+            // Sesuaikan batas pandang peta (fitBounds) agar semua titik terlihat
             if (boundsGroup.length > 1) {
                 const bounds = L.latLngBounds(boundsGroup);
                 window.leafletBoundsInstance = bounds;
@@ -1875,7 +1879,7 @@
                 map.setView([0, 0], 2);
             }
 
-            // Global Center Helper
+            // Fungsi pembantu penentuan titik tengah peta global
             window.centerOnLatestLocation = function() {
                 if (latestMarkerInstance) {
                     map.flyTo(latestMarkerInstance.getLatLng(), 11, { duration: 1.2 });

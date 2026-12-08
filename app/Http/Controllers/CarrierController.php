@@ -16,7 +16,7 @@ class CarrierController extends Controller
     ) {}
 
     /**
-     * Display a listing of carriers.
+     * Menampilkan daftar mitra ekspedisi (carrier).
      */
     public function index(): View
     {
@@ -28,7 +28,7 @@ class CarrierController extends Controller
     }
 
     /**
-     * Show the form for creating a new carrier.
+     * Menampilkan formulir penambahan mitra ekspedisi baru.
      */
     public function create(): View
     {
@@ -36,7 +36,7 @@ class CarrierController extends Controller
     }
 
     /**
-     * Store a newly created carrier in storage.
+     * Menyimpan mitra ekspedisi baru ke dalam database.
      */
     public function store(StoreCarrierRequest $request): RedirectResponse
     {
@@ -54,7 +54,7 @@ class CarrierController extends Controller
     }
 
     /**
-     * Show the form for editing the specified carrier.
+     * Menampilkan formulir untuk mengubah data ekspedisi.
      */
     public function edit(Carrier $carrier): View
     {
@@ -64,7 +64,7 @@ class CarrierController extends Controller
     }
 
     /**
-     * Update the specified carrier in storage.
+     * Memperbarui data mitra ekspedisi di database.
      */
     public function update(UpdateCarrierRequest $request, Carrier $carrier): RedirectResponse
     {
@@ -86,11 +86,11 @@ class CarrierController extends Controller
     }
 
     /**
-     * Remove the specified carrier from storage (Safe Delete).
+     * Menghapus mitra ekspedisi dari database (Penghapusan Aman / Safe Delete).
      */
     public function destroy(Carrier $carrier): RedirectResponse
     {
-        // Safe Delete: reject if carrier is still used in any shipments
+        // Safe Delete: tolak penghapusan jika ekspedisi masih terikat pada data pengiriman
         if ($carrier->shipments()->exists()) {
             $count = $carrier->shipments()->count();
 

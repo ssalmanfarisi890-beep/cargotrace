@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 class RoleMiddleware
 {
     /**
-     * Handle an incoming request.
+     * Menangani permintaan (request) HTTP yang masuk untuk validasi peran (role).
      *
      * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
      * @param  string  ...$roles
@@ -22,7 +22,7 @@ class RoleMiddleware
             abort(403, 'Unauthorized action.');
         }
 
-        // Normalize roles to uppercase
+        // Normalisasi nama peran menjadi huruf kapital (uppercase)
         $allowedRoles = [];
         foreach ($roles as $r) {
             foreach (explode(',', $r) as $subRole) {

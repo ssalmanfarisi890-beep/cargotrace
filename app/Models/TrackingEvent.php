@@ -12,7 +12,7 @@ class TrackingEvent extends Model
     use HasFactory;
 
     /**
-     * The attributes that are mass assignable.
+     * Atribut yang dapat diisi secara massal (mass assignable).
      *
      * @var list<string>
      */
@@ -29,7 +29,7 @@ class TrackingEvent extends Model
     ];
 
     /**
-     * Get the attributes that should be cast.
+     * Mendapatkan atribut yang harus di-cast ke tipe data tertentu.
      *
      * @return array<string, string>
      */
@@ -44,7 +44,7 @@ class TrackingEvent extends Model
     }
 
     /**
-     * Associated shipment.
+     * Relasi: Pengiriman kargo terkait.
      */
     public function shipment(): BelongsTo
     {
@@ -60,7 +60,7 @@ class TrackingEvent extends Model
     }
 
     /**
-     * User or operator who recorded this event.
+     * Relasi: Pengguna atau operator yang mencatat peristiwa pelacakan ini.
      */
     public function creator(): BelongsTo
     {

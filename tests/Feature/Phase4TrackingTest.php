@@ -36,8 +36,8 @@ class Phase4TrackingTest extends TestCase
     }
 
     /**
-     * Test full Multi-City tracking lifecycle:
-     * CREATED -> BOOKED -> PICKED_UP -> IN_TRANSIT (Jakarta) -> IN_TRANSIT (Singapore) -> IN_TRANSIT (Tokyo) -> DELIVERED (Tokyo).
+     * Menguji siklus hidup pelacakan Multi-Kota lengkap:
+     * CREATED -> BOOKED -> PICKED_UP -> IN_TRANSIT (Jakarta) -> IN_TRANSIT (Singapura) -> IN_TRANSIT (Tokyo) -> DELIVERED (Tokyo).
      */
     public function test_multicity_tracking_lifecycle_success(): void
     {
@@ -48,7 +48,7 @@ class Phase4TrackingTest extends TestCase
         $locSingapore = Location::where('city', 'Singapore')->first();
         $locTokyo = Location::where('city', 'Tokyo')->first();
 
-        // 1. Create a fresh shipment in CREATED status
+        // 1. Buat data pengiriman baru berstatus CREATED
         $shipmentService = app(ShipmentService::class);
         $baseTime = now();
 
@@ -71,9 +71,9 @@ class Phase4TrackingTest extends TestCase
         ]);
 
         $this->assertEquals(ShipmentStatus::CREATED, $shipment->current_status);
-        $this->assertCount(1, $shipment->trackingEvents); // initial CREATED checkpoint
+        $this->assertCount(1, $shipment->trackingEvents); // Titik pantau awal status CREATED
 
-        // 2. CREATED -> BOOKED (Jakarta Hub)
+        // 2. Transisi CREATED -> BOOKED (Hub Jakarta)
         $time1 = $baseTime->copy()->addHours(1);
         $res1 = $this->actingAs($operator)->post("/shipments/{$shipment->id}/tracking-events", [
             'status' => ShipmentStatus::BOOKED->value,
@@ -85,7 +85,7 @@ class Phase4TrackingTest extends TestCase
         $shipment->refresh();
         $this->assertEquals(ShipmentStatus::BOOKED, $shipment->current_status);
 
-        // 3. BOOKED -> PICKED_UP (Jakarta Hub)
+        // 3. Transisi BOOKED -> PICKED_UP (Hub Jakarta)
         $time2 = $time1->copy()->addHours(2);
         $res2 = $this->actingAs($operator)->post("/shipments/{$shipment->id}/tracking-events", [
             'status' => ShipmentStatus::PICKED_UP->value,
@@ -97,7 +97,7 @@ class Phase4TrackingTest extends TestCase
         $shipment->refresh();
         $this->assertEquals(ShipmentStatus::PICKED_UP, $shipment->current_status);
 
-        // 4. PICKED_UP -> IN_TRANSIT (Jakarta Departure Hub)
+        // 4. Transisi PICKED_UP -> IN_TRANSIT (Hub Keberangkatan Jakarta)
         $time3 = $time2->copy()->addHours(3);
         $res3 = $this->actingAs($operator)->post("/shipments/{$shipment->id}/tracking-events", [
             'status' => ShipmentStatus::IN_TRANSIT->value,
@@ -109,7 +109,7 @@ class Phase4TrackingTest extends TestCase
         $shipment->refresh();
         $this->assertEquals(ShipmentStatus::IN_TRANSIT, $shipment->current_status);
 
-        // 5. IN_TRANSIT -> IN_TRANSIT (Multi-City transit checkpoint: Singapore Hub)
+        // 5. IN_TRANSIT -> IN_TRANSIT (Titik pantau transit Multi-Kota: Hub Singapura)
         $time4 = $time3->copy()->addHours(4);
         $res4 = $this->actingAs($operator)->post("/shipments/{$shipment->id}/tracking-events", [
             'status' => ShipmentStatus::IN_TRANSIT->value,
@@ -121,7 +121,7 @@ class Phase4TrackingTest extends TestCase
         $shipment->refresh();
         $this->assertEquals(ShipmentStatus::IN_TRANSIT, $shipment->current_status);
 
-        // 6. IN_TRANSIT -> IN_TRANSIT (Multi-City transit checkpoint: Tokyo Arrival Hub)
+        // 6. IN_TRANSIT -> IN_TRANSIT (Titik pantau transit Multi-Kota: Hub Kedatangan Tokyo)
         $time5 = $time4->copy()->addHours(6);
         $res5 = $this->actingAs($operator)->post("/shipments/{$shipment->id}/tracking-events", [
             'status' => ShipmentStatus::IN_TRANSIT->value,
@@ -133,7 +133,7 @@ class Phase4TrackingTest extends TestCase
         $shipment->refresh();
         $this->assertEquals(ShipmentStatus::IN_TRANSIT, $shipment->current_status);
 
-        // 7. IN_TRANSIT -> DELIVERED (Final delivery at Tokyo destination)
+        // 7. IN_TRANSIT -> DELIVERED (Pengantaran akhir di lokasi tujuan Tokyo)
         $time6 = $time5->copy()->addHours(3);
         $res6 = $this->actingAs($operator)->post("/shipments/{$shipment->id}/tracking-events", [
             'status' => ShipmentStatus::DELIVERED->value,
@@ -145,11 +145,11 @@ class Phase4TrackingTest extends TestCase
         $shipment->refresh();
         $this->assertEquals(ShipmentStatus::DELIVERED, $shipment->current_status);
 
-        // Assert all checkpoints exist and are preserved with coordinates
+        // Pastikan semua titik pantau tersimpan beserta koordinatnya
         $events = $shipment->trackingEvents()->orderBy('event_timestamp', 'asc')->get();
         $this->assertCount(7, $events);
 
-        // Check specific event coordinates match Location records
+        // Pastikan koordinat titik pantau sesuai dengan data Location
         $singaporeEvent = $events->firstWhere('location_id', $locSingapore->id);
         $this->assertNotNull($singaporeEvent);
         $this->assertEquals($locSingapore->name, $singaporeEvent->location_name);
@@ -164,7 +164,7 @@ class Phase4TrackingTest extends TestCase
             $this->assertEquals($locTokyo->longitude, $tEvent->longitude);
         }
 
-        // Check audit logs were created
+        // Pastikan log audit terbentuk dengan benar
         $this->assertDatabaseHas('audit_logs', [
             'auditable_type' => Shipment::class,
             'auditable_id' => $shipment->id,
@@ -177,9 +177,9 @@ class Phase4TrackingTest extends TestCase
     }
 
     /**
-     * Test invalid status transitions are rejected:
-     * - CREATED -> DELIVERED (skipping BOOKED/PICKED_UP/IN_TRANSIT)
-     * - IN_TRANSIT -> PICKED_UP (moving backwards)
+     * Menguji penolakan transisi status yang tidak valid:
+     * - CREATED -> DELIVERED (melewati tahapan BOOKED/PICKED_UP/IN_TRANSIT)
+     * - IN_TRANSIT -> PICKED_UP (mundur ke status sebelumnya)
      */
     public function test_invalid_status_transitions_are_rejected(): void
     {
@@ -200,7 +200,7 @@ class Phase4TrackingTest extends TestCase
             ['item_name' => 'Demo Box', 'quantity' => 1, 'weight' => 5.0]
         ]);
 
-        // Attempt CREATED -> DELIVERED (invalid transition)
+        // Percobaan CREATED -> DELIVERED (transisi tidak valid)
         $resInvalid1 = $this->actingAs($operator)->post("/shipments/{$shipment->id}/tracking-events", [
             'status' => ShipmentStatus::DELIVERED->value,
             'location_id' => $location->id,
@@ -212,11 +212,11 @@ class Phase4TrackingTest extends TestCase
         $shipment->refresh();
         $this->assertEquals(ShipmentStatus::CREATED, $shipment->current_status);
 
-        // Move legitimately to BOOKED -> PICKED_UP -> IN_TRANSIT
+        // Lanjutkan transisi yang sah ke BOOKED -> PICKED_UP -> IN_TRANSIT
         $shipment->current_status = ShipmentStatus::IN_TRANSIT;
         $shipment->save();
 
-        // Attempt IN_TRANSIT -> PICKED_UP (backwards transition)
+        // Percobaan IN_TRANSIT -> PICKED_UP (transisi mundur tidak diizinkan)
         $resInvalid2 = $this->actingAs($operator)->post("/shipments/{$shipment->id}/tracking-events", [
             'status' => ShipmentStatus::PICKED_UP->value,
             'location_id' => $location->id,
@@ -230,7 +230,7 @@ class Phase4TrackingTest extends TestCase
     }
 
     /**
-     * Test adding tracking events to DELIVERED shipment is blocked with 403 / validation.
+     * Menguji penambahan titik pantau pada kargo DELIVERED dicegah dengan status 403 atau validasi.
      */
     public function test_cannot_add_tracking_event_to_delivered_shipment(): void
     {
@@ -249,8 +249,8 @@ class Phase4TrackingTest extends TestCase
     }
 
     /**
-     * Test chronological timestamp validation:
-     * Event timestamp cannot be earlier than the most recent logged checkpoint.
+     * Menguji validasi waktu kronologis:
+     * Waktu kejadian titik pantau tidak boleh lebih lampau dari titik pantau sebelumnya.
      */
     public function test_non_chronological_timestamp_is_rejected(): void
     {
@@ -271,7 +271,7 @@ class Phase4TrackingTest extends TestCase
             ['item_name' => 'Sensors', 'quantity' => 5, 'weight' => 10.0]
         ]);
 
-        // Add a checkpoint at +2 hours
+        // Tambah titik pantau pada +2 jam
         $checkpointTime = now()->addHours(2);
         $this->actingAs($operator)->post("/shipments/{$shipment->id}/tracking-events", [
             'status' => ShipmentStatus::BOOKED->value,
@@ -283,7 +283,7 @@ class Phase4TrackingTest extends TestCase
         $shipment->refresh();
         $this->assertEquals(ShipmentStatus::BOOKED, $shipment->current_status);
 
-        // Attempt to add next checkpoint at +1 hour (earlier in time than previous checkpoint!)
+        // Upaya menambah titik pantau berikutnya pada +1 jam (lebih lampau dari titik sebelumnya!)
         $earlierTime = now()->addHour();
         $resBackwards = $this->actingAs($operator)->post("/shipments/{$shipment->id}/tracking-events", [
             'status' => ShipmentStatus::PICKED_UP->value,
@@ -296,7 +296,7 @@ class Phase4TrackingTest extends TestCase
     }
 
     /**
-     * Test authorization: Customer cannot post tracking events (must be 403).
+     * Menguji otorisasi: Pelanggan tidak dapat menambah titik pantau (harus 403).
      */
     public function test_customer_cannot_post_tracking_events(): void
     {
@@ -322,7 +322,7 @@ class Phase4TrackingTest extends TestCase
     }
 
     /**
-     * Test Customer cannot view another customer's shipment (403).
+     * Menguji Pelanggan tidak dapat melihat kargo milik pelanggan lain (403).
      */
     public function test_customer_cannot_view_other_customers_shipment(): void
     {
@@ -337,7 +337,7 @@ class Phase4TrackingTest extends TestCase
     }
 
     /**
-     * Test operator cannot edit tracking event remarks (admin only).
+     * Menguji Operator tidak dapat mengubah catatan titik pantau (khusus Admin).
      */
     public function test_operator_cannot_update_tracking_event_description(): void
     {
@@ -352,7 +352,7 @@ class Phase4TrackingTest extends TestCase
     }
 
     /**
-     * Test Admin can update event description without altering timeline, and audit log is recorded.
+     * Menguji Admin dapat mengubah deskripsi peristiwa tanpa mengubah kronologi, dan log audit tercatat.
      */
     public function test_admin_can_update_tracking_event_description_with_audit_log(): void
     {
@@ -383,9 +383,9 @@ class Phase4TrackingTest extends TestCase
     }
 
     /**
-     * Test Tracking Number Search for Customer Data Isolation:
-     * - Customer searching their own tracking number: redirected to shipments.show
-     * - Customer searching another customer's tracking number: returns friendly not found error
+     * Menguji Pencarian Nomor Resi untuk Isolasi Data Pelanggan:
+     * - Pelanggan mencari resi miliknya: diarahkan ke detail pengiriman
+     * - Pelanggan mencari resi milik orang lain: menampilkan pesan tidak ditemukan yang aman
      */
     public function test_tracking_number_search_for_customer_isolation(): void
     {
@@ -396,19 +396,19 @@ class Phase4TrackingTest extends TestCase
         $shipment1 = Shipment::where('customer_id', $customer1->id)->first();
         $shipment2 = Shipment::where('customer_id', $customer2->id)->first();
 
-        // Customer 1 searches their own tracking number -> Success
+        // Pelanggan 1 mencari nomor resi miliknya sendiri -> Berhasil
         $res1 = $this->actingAs($customer1)->get("/track?tracking_number={$shipment1->tracking_number}");
         $res1->assertRedirect(route('shipments.show', $shipment1));
 
-        // Customer 1 searches Customer 2's tracking number -> Not found error (no 403 or info leak)
+        // Pelanggan 1 mencari resi Pelanggan 2 -> Pesan tidak ditemukan (tanpa membocorkan data)
         $res2 = $this->actingAs($customer1)->get("/track?tracking_number={$shipment2->tracking_number}");
         $res2->assertSessionHas('error');
     }
 
     /**
-     * Test Tracking Number Search for Admin and Operator:
-     * - Admin and Operator can find any customer's shipment.
-     * - Non-existent tracking number returns error.
+     * Menguji Pencarian Nomor Resi untuk Admin dan Operator:
+     * - Admin dan Operator dapat menemukan kargo milik pelanggan mana pun.
+     * - Nomor resi yang tidak terdaftar mengembalikan pesan kesalahan.
      */
     public function test_tracking_number_search_for_admin_and_operator(): void
     {
@@ -416,24 +416,24 @@ class Phase4TrackingTest extends TestCase
         $operator = User::where('role', UserRole::OPERATOR)->first();
         $shipment = Shipment::first();
 
-        // Admin finds consignment
+        // Admin menemukan pengiriman kargo
         $resAdmin = $this->actingAs($admin)->get("/track?tracking_number={$shipment->tracking_number}");
         $resAdmin->assertRedirect(route('shipments.show', $shipment));
 
-        // Operator finds consignment
+        // Operator menemukan pengiriman kargo
         $resOperator = $this->actingAs($operator)->get("/track?tracking_number={$shipment->tracking_number}");
         $resOperator->assertRedirect(route('shipments.show', $shipment));
 
-        // Unknown tracking number
+        // Pencarian resi yang tidak terdaftar
         $resUnknown = $this->actingAs($admin)->get("/track?tracking_number=CT-9999-999");
         $resUnknown->assertSessionHas('error');
     }
 
     /**
-     * Test UI elements on shipments.show:
-     * - Admin and Operator see Add Tracking Checkpoint form when status is not DELIVERED.
-     * - Customer does NOT see the form (read-only timeline).
-     * - When shipment is DELIVERED, Admin/Operator do NOT see the form.
+     * Menguji elemen antarmuka pada shipments.show:
+     * - Admin dan Operator melihat formulir Tambah Titik Pantau jika status belum DELIVERED.
+     * - Pelanggan TIDAK melihat formulir (hanya garis waktu baca).
+     * - Jika kargo sudah DELIVERED, Admin/Operator tidak lagi melihat formulir tersebut.
      */
     public function test_ui_timeline_rendering_and_authorization(): void
     {
@@ -451,24 +451,24 @@ class Phase4TrackingTest extends TestCase
             $activeShipment->save();
         }
 
-        // 1. Admin sees form
+        // 1. Admin melihat formulir penambahan
         $resAdmin = $this->actingAs($admin)->get("/shipments/{$activeShipment->id}");
         $resAdmin->assertStatus(200);
         $resAdmin->assertSee('Record New Tracking Checkpoint');
         $resAdmin->assertSee('Multi-City Tracking Timeline');
 
-        // 2. Operator sees form
+        // 2. Operator melihat formulir penambahan
         $resOperator = $this->actingAs($operator)->get("/shipments/{$activeShipment->id}");
         $resOperator->assertStatus(200);
         $resOperator->assertSee('Record New Tracking Checkpoint');
 
-        // 3. Customer sees read-only timeline, NO add form
+        // 3. Pelanggan melihat kronologi hanya-baca, TANPA formulir penambahan
         $resCustomer = $this->actingAs($customer)->get("/shipments/{$activeShipment->id}");
         $resCustomer->assertStatus(200);
         $resCustomer->assertSee('Multi-City Tracking Timeline');
         $resCustomer->assertDontSee('Record New Tracking Checkpoint');
 
-        // 4. Delivered shipment: No add form for Admin either
+        // 4. Kargo terkirim: Formulir juga tidak ditampilkan untuk Admin
         $deliveredShipment = Shipment::where('current_status', ShipmentStatus::DELIVERED)->first();
         $resDelivered = $this->actingAs($admin)->get("/shipments/{$deliveredShipment->id}");
         $resDelivered->assertStatus(200);

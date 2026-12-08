@@ -8,7 +8,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 class ShipmentItemResource extends JsonResource
 {
     /**
-     * Transform the resource into an array.
+     * Mengubah data resource model menjadi representasi array JSON.
      *
      * @return array<string, mixed>
      */

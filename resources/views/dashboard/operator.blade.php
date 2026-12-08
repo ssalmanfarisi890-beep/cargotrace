@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="space-y-6">
-    <!-- Header banner -->
+    <!-- Banner Header Dasbor -->
     <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <div class="flex items-center space-x-3">
@@ -30,9 +30,9 @@
         </div>
     </div>
 
-    <!-- Operational Statistics Grid with Links -->
+    <!-- Grid Statistik Operasional dengan Tautan Pintas -->
     <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
-        <!-- Total Shipments -->
+        <!-- Total Pengiriman -->
         <a href="{{ route('shipments.index') }}" class="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-[#C59B27]/50 transition-all duration-200 block group">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Total Pengiriman</span>
@@ -48,7 +48,7 @@
             </div>
         </a>
 
-        <!-- In Transit -->
+        <!-- Dalam Perjalanan (In Transit) -->
         <a href="{{ route('shipments.index', ['status' => 'IN_TRANSIT']) }}" class="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-[#C59B27]/50 transition-all duration-200 block group">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Dalam Perjalanan</span>
@@ -64,7 +64,7 @@
             </div>
         </a>
 
-        <!-- Picked Up -->
+        <!-- Dijemput Kurir (Picked Up) -->
         <a href="{{ route('shipments.index', ['status' => 'PICKED_UP']) }}" class="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-[#C59B27]/50 transition-all duration-200 block group">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Telah Dijemput</span>
@@ -80,7 +80,7 @@
             </div>
         </a>
 
-        <!-- Delayed Shipments -->
+        <!-- Kargo Terlambat -->
         <a href="{{ route('shipments.index', ['is_delayed' => 1]) }}" class="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-rose-300 transition-all duration-200 block group">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Peringatan Terlambat</span>
@@ -96,7 +96,7 @@
             </div>
         </a>
 
-        <!-- Open Exceptions -->
+        <!-- Kendala Kargo Aktif (Open Exceptions) -->
         <a href="{{ route('exceptions.index') }}" class="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-rose-300 transition-all duration-200 block group col-span-2 md:col-span-1">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Kendala Aktif (Open)</span>
@@ -115,7 +115,7 @@
         </a>
     </div>
 
-    <!-- Active Operational Shipments Table -->
+    <!-- Tabel Pengiriman Operasional Aktif -->
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
             <h2 class="text-base font-bold text-slate-900">Jalur Kargo Operasional Aktif</h2>

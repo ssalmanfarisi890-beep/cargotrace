@@ -34,7 +34,7 @@ class Phase3MasterDataAndShipmentTest extends TestCase
     }
 
     /**
-     * Carrier Management: Only Admin can access.
+     * Manajemen Ekspedisi: Hanya Admin yang dapat mengakses.
      */
     public function test_admin_can_access_carrier_index(): void
     {
@@ -73,7 +73,7 @@ class Phase3MasterDataAndShipmentTest extends TestCase
         $this->assertSame('Trans-Ocean Shipping Line', $carrier->name);
         $this->assertTrue($carrier->is_active);
 
-        // Verify audit log
+        // Verifikasi pencatatan log audit
         $log = AuditLog::where('action', 'carrier.created')
             ->where('auditable_id', $carrier->id)
             ->first();
@@ -92,7 +92,7 @@ class Phase3MasterDataAndShipmentTest extends TestCase
         $response->assertRedirect('/admin/carriers');
         $response->assertSessionHas('error');
 
-        // Carrier must still exist in DB
+        // Ekspedisi harus tetap ada di database
         $this->assertDatabaseHas('carriers', ['id' => $carrier->id]);
     }
 
@@ -112,7 +112,7 @@ class Phase3MasterDataAndShipmentTest extends TestCase
 
         $this->assertDatabaseMissing('carriers', ['id' => $carrier->id]);
 
-        // Verify audit log
+        // Verifikasi pencatatan log audit
         $log = AuditLog::where('action', 'carrier.deleted')
             ->where('auditable_id', $carrier->id)
             ->first();
@@ -120,7 +120,7 @@ class Phase3MasterDataAndShipmentTest extends TestCase
     }
 
     /**
-     * Location Management: Only Admin can access.
+     * Manajemen Lokasi: Hanya Admin yang dapat mengakses.
      */
     public function test_admin_can_access_location_index(): void
     {
@@ -177,7 +177,7 @@ class Phase3MasterDataAndShipmentTest extends TestCase
     }
 
     /**
-     * Shipment Management & Authorization Policy.
+     * Manajemen Pengiriman & Kebijakan Otorisasi.
      */
     public function test_customer_cannot_access_shipment_creation(): void
     {
@@ -208,8 +208,8 @@ class Phase3MasterDataAndShipmentTest extends TestCase
             ],
         ];
 
-        // Total expected weight = 350.00 kg
-        // Expected next tracking number = CT-2026-007 (since 001..006 exist)
+        // Total berat yang diharapkan = 350.00 kg
+        // Nomor resi berikutnya yang diharapkan = CT-2026-007 (karena 001..006 sudah ada)
         $response = $this->actingAs($operator)->post('/shipments', [
             'customer_id' => $customer->id,
             'carrier_id' => $carrier->id,
@@ -232,13 +232,13 @@ class Phase3MasterDataAndShipmentTest extends TestCase
         $this->assertFalse($shipment->is_delayed);
         $this->assertCount(2, $shipment->items);
 
-        // Initial tracking event checkpoint must exist
+        // Titik pantau awal pelacakan harus terbentuk
         $initialEvent = $shipment->trackingEvents()->first();
         $this->assertNotNull($initialEvent);
         $this->assertSame(ShipmentStatus::CREATED, $initialEvent->status);
         $this->assertSame($origin->id, $initialEvent->location_id);
 
-        // Audit log
+        // Verifikasi log audit
         $log = AuditLog::where('action', 'shipment.created')
             ->where('auditable_id', $shipment->id)
             ->first();
@@ -265,33 +265,33 @@ class Phase3MasterDataAndShipmentTest extends TestCase
     }
 
     /**
-     * Customer Data Isolation & Server-Side Search/Filter.
+     * Isolasi Data Pelanggan & Pencarian/Filter Sisi Server.
      */
     public function test_customer_can_only_view_and_search_their_own_shipments(): void
     {
         $customer1 = User::where('email', 'customer1@majujaya.com')->first();
 
-        // Customer 1 owns CT-2026-001, CT-2026-002, CT-2026-005
-        // Customer 2 owns CT-2026-003, CT-2026-004, CT-2026-006
+        // Pelanggan 1 memiliki resi CT-2026-001, CT-2026-002, CT-2026-005
+        // Pelanggan 2 memiliki resi CT-2026-003, CT-2026-004, CT-2026-006
 
-        // 1. General list
+        // 1. Daftar kargo umum
         $response = $this->actingAs($customer1)->get('/shipments');
         $response->assertStatus(200);
         $response->assertSee('CT-2026-001');
         $response->assertDontSee('CT-2026-003');
 
-        // 2. Search for Customer 2's tracking number -> must return empty
+        // 2. Cari nomor resi milik Pelanggan 2 -> harus mengembalikan hasil kosong
         $searchResponse = $this->actingAs($customer1)->get('/shipments?search=CT-2026-003');
         $searchResponse->assertStatus(200);
         $searchResponse->assertSee('No shipments found matching');
         $this->assertCount(0, $searchResponse->viewData('shipments'));
 
-        // 3. Search for own tracking number -> must return result
+        // 3. Cari nomor resi milik sendiri -> harus mengembalikan hasil
         $ownSearch = $this->actingAs($customer1)->get('/shipments?search=CT-2026-001');
         $ownSearch->assertStatus(200);
         $ownSearch->assertSee('CT-2026-001');
 
-        // 4. URL tampering: direct ID access to Customer 2 shipment -> 403 Forbidden
+        // 4. Manipulasi URL: akses langsung ID kargo Pelanggan 2 -> 403 Terlarang (Forbidden)
         $customer2Shipment = Shipment::where('tracking_number', 'CT-2026-003')->first();
         $this->actingAs($customer1)->get("/shipments/{$customer2Shipment->id}")->assertStatus(403);
     }
@@ -300,19 +300,19 @@ class Phase3MasterDataAndShipmentTest extends TestCase
     {
         $admin = User::where('role', UserRole::ADMIN)->first();
 
-        // Filter by status DELIVERED
+        // Filter berdasarkan status DELIVERED
         $resStatus = $this->actingAs($admin)->get('/shipments?status=DELIVERED');
         $resStatus->assertStatus(200);
         $resStatus->assertSee('CT-2026-001');
-        $resStatus->assertDontSee('CT-2026-002'); // IN_TRANSIT
+        $resStatus->assertDontSee('CT-2026-002'); // Status IN_TRANSIT
 
-        // Filter by delayed
+        // Filter berdasarkan keterlambatan
         $resDelayed = $this->actingAs($admin)->get('/shipments?is_delayed=1');
         $resDelayed->assertStatus(200);
-        $resDelayed->assertSee('CT-2026-002'); // Delayed (4h)
-        $resDelayed->assertDontSee('CT-2026-001'); // On-time
+        $resDelayed->assertSee('CT-2026-002'); // Terlambat (4 jam)
+        $resDelayed->assertDontSee('CT-2026-001'); // Tepat waktu
 
-        // Sorting oldest
+        // Pengurutan data terlama
         $resOldest = $this->actingAs($admin)->get('/shipments?sort=oldest');
         $resOldest->assertStatus(200);
     }

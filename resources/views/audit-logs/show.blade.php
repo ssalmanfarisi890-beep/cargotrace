@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="max-w-4xl mx-auto space-y-6">
-    <!-- Breadcrumb & Header -->
+    <!-- Navigasi Breadcrumb & Header -->
     <div>
         <nav class="flex text-xs text-slate-500 mb-2">
             <a href="{{ route('admin.dashboard') }}" class="hover:text-[#0B1F3A]">Dashboard</a>
@@ -32,7 +32,7 @@
         </div>
     </div>
 
-    <!-- Metadata Card -->
+    <!-- Kartu Metadata Log -->
     <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
         <h2 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-4 pb-2 border-b border-slate-100">
             Informasi Metrik Aktivitas

@@ -20,7 +20,7 @@ class Phase2AuthAndRbacTest extends TestCase
     {
         parent::setUp();
 
-        // Seed initial data
+        // Inisialisasi data awal (seeding)
         $this->seed([
             UserSeeder::class,
             CarrierSeeder::class,
@@ -30,7 +30,7 @@ class Phase2AuthAndRbacTest extends TestCase
     }
 
     /**
-     * Test root URL redirects appropriately.
+     * Menguji pengalihan rute utama (root URL) secara tepat.
      */
     public function test_root_redirects_to_login_when_guest(): void
     {
@@ -54,7 +54,7 @@ class Phase2AuthAndRbacTest extends TestCase
     }
 
     /**
-     * Test login view is accessible.
+     * Menguji halaman login dapat diakses dengan benar.
      */
     public function test_login_screen_can_be_rendered(): void
     {
@@ -65,7 +65,7 @@ class Phase2AuthAndRbacTest extends TestCase
     }
 
     /**
-     * Test login authentication and redirect per role.
+     * Menguji autentikasi login dan pengalihan dasbor sesuai peran.
      */
     public function test_admin_can_login_and_is_redirected_to_admin_dashboard(): void
     {
@@ -112,7 +112,7 @@ class Phase2AuthAndRbacTest extends TestCase
     }
 
     /**
-     * Test customer registration.
+     * Menguji pendaftaran akun pelanggan baru.
      */
     public function test_registration_screen_can_be_rendered(): void
     {
@@ -128,7 +128,7 @@ class Phase2AuthAndRbacTest extends TestCase
             'email' => 'mandiri@express.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-            'role' => 'ADMIN', // Attacker trying to inject ADMIN role
+            'role' => 'ADMIN', // Simulasi manipulasi request untuk menyuntikkan peran ADMIN
         ]);
 
         $this->assertAuthenticated();
@@ -142,7 +142,7 @@ class Phase2AuthAndRbacTest extends TestCase
     }
 
     /**
-     * Test logout.
+     * Menguji proses logout pengguna.
      */
     public function test_user_can_logout(): void
     {
@@ -155,7 +155,7 @@ class Phase2AuthAndRbacTest extends TestCase
     }
 
     /**
-     * Test RoleMiddleware prevents unauthorized cross-role access (returns 403).
+     * Menguji RoleMiddleware mencegah akses lintas peran tanpa hak (mengembalikan 403).
      */
     public function test_guests_cannot_access_protected_dashboards(): void
     {
@@ -193,7 +193,7 @@ class Phase2AuthAndRbacTest extends TestCase
     }
 
     /**
-     * Test Customer Data Isolation and ShipmentPolicy.
+     * Menguji Isolasi Data Pelanggan dan ShipmentPolicy.
      */
     public function test_customer_can_view_own_shipment(): void
     {
@@ -210,14 +210,14 @@ class Phase2AuthAndRbacTest extends TestCase
 
     public function test_customer_cannot_view_another_customers_shipment_returns_403(): void
     {
-        // Customer 1 owns CT-2026-001, CT-2026-002, CT-2026-005
-        // Customer 2 owns CT-2026-003, CT-2026-004, CT-2026-006
+        // Pelanggan 1 memiliki resi CT-2026-001, CT-2026-002, CT-2026-005
+        // Pelanggan 2 memiliki resi CT-2026-003, CT-2026-004, CT-2026-006
         $customer1 = User::where('email', 'customer1@majujaya.com')->first();
         $customer2Shipment = Shipment::where('tracking_number', 'CT-2026-003')->first();
 
         $this->assertNotSame($customer1->id, $customer2Shipment->customer_id);
 
-        // Customer 1 tries to access Customer 2's shipment via URL
+        // Pelanggan 1 mencoba mengakses kargo Pelanggan 2 melalui URL
         $response = $this->actingAs($customer1)->get("/customer/shipments/{$customer2Shipment->id}");
         $response->assertStatus(403);
     }
@@ -229,7 +229,7 @@ class Phase2AuthAndRbacTest extends TestCase
 
         $this->assertNotSame($customer2->id, $customer1Shipment->customer_id);
 
-        // Customer 2 tries to access Customer 1's shipment via URL
+        // Pelanggan 2 mencoba mengakses kargo Pelanggan 1 melalui URL
         $response = $this->actingAs($customer2)->get("/customer/shipments/{$customer1Shipment->id}");
         $response->assertStatus(403);
     }
@@ -241,12 +241,12 @@ class Phase2AuthAndRbacTest extends TestCase
         $response = $this->actingAs($customer1)->get('/customer/dashboard');
         $response->assertStatus(200);
 
-        // Customer 1 shipments must be visible
+        // Kargo milik Pelanggan 1 harus dapat dilihat
         $response->assertSee('CT-2026-001');
         $response->assertSee('CT-2026-002');
         $response->assertSee('CT-2026-005');
 
-        // Customer 2 shipments must NOT be in customer 1's view
+        // Kargo milik Pelanggan 2 TIDAK BOLEH tampil di tampilan Pelanggan 1
         $response->assertDontSee('CT-2026-003');
         $response->assertDontSee('CT-2026-004');
         $response->assertDontSee('CT-2026-006');

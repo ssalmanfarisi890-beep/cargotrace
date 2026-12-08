@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="space-y-6">
-    <!-- Header -->
+    <!-- Header Halaman -->
     <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <div class="flex items-center space-x-3">
@@ -23,11 +23,11 @@
         </div>
     </div>
 
-    <!-- Search & Filter Toolbar -->
+    <!-- Toolbar Pencarian & Filter -->
     <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
         <form action="{{ route('exceptions.index') }}" method="GET" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
-                <!-- Search Tracking Number -->
+                <!-- Pencarian Nomor Resi -->
                 <div>
                     <label for="search" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Cari No. Resi</label>
                     <input type="text" id="search" name="search" value="{{ request('search') }}"
@@ -35,7 +35,7 @@
                            class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#C59B27] focus:border-[#C59B27] font-mono">
                 </div>
 
-                <!-- Exception Type Filter -->
+                <!-- Filter Jenis Kendala -->
                 <div>
                     <label for="exception_type" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Jenis Insiden</label>
                     <select id="exception_type" name="exception_type"
@@ -49,7 +49,7 @@
                     </select>
                 </div>
 
-                <!-- Status Filter -->
+                <!-- Filter Status Kendala -->
                 <div>
                     <label for="status" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Status Penanganan</label>
                     <select id="status" name="status"
@@ -63,7 +63,7 @@
                     </select>
                 </div>
 
-                <!-- Severity Filter -->
+                <!-- Filter Tingkat Keparahan -->
                 <div>
                     <label for="severity" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Tingkat Keparahan</label>
                     <select id="severity" name="severity"
@@ -77,7 +77,7 @@
                     </select>
                 </div>
 
-                <!-- Sort Order -->
+                <!-- Urutan Tampilan -->
                 <div>
                     <label for="sort" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Urutan</label>
                     <select id="sort" name="sort"
@@ -99,7 +99,7 @@
         </form>
     </div>
 
-    <!-- Exceptions Table -->
+    <!-- Tabel Kendala & Insiden Kargo -->
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs">

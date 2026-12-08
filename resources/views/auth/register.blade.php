@@ -6,13 +6,13 @@
 <div class="w-full max-w-5xl mx-auto my-4 lg:my-8">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[560px]">
 
-        <!-- Left Side: Dark Navy Corporate Brand Panel -->
+        <!-- Sisi Kiri: Panel Branding Perusahaan Dark Navy -->
         <div class="lg:col-span-5 bg-[#0B1F3A] p-8 lg:p-10 flex flex-col justify-between text-white relative">
-            <!-- Background Accent Shapes -->
+            <!-- Ornamen Aksen Latar Belakang -->
             <div class="absolute top-0 right-0 w-48 h-48 bg-[#122B4D] rounded-full blur-3xl opacity-40 pointer-events-none"></div>
             <div class="absolute bottom-0 left-0 w-48 h-48 bg-[#C59B27] rounded-full blur-3xl opacity-10 pointer-events-none"></div>
 
-            <!-- Top Header & Brand -->
+            <!-- Header Atas & Logo Brand -->
             <div class="relative z-10">
                 <div class="flex items-center space-x-3 mb-6">
                     <span class="w-10 h-10 rounded-xl bg-[#122B4D] border border-[#C59B27] text-[#C59B27] font-bold text-base flex items-center justify-center shadow-md">
@@ -37,7 +37,7 @@
                 </div>
             </div>
 
-            <!-- Middle Value Propositions -->
+            <!-- Poin Keunggulan Utama Sistem -->
             <div class="py-6 space-y-3.5 relative z-10 border-t border-b border-[#1E3A5F]/70 my-6">
                 <div class="flex items-start space-x-3 text-xs text-slate-200">
                     <div class="p-1 rounded bg-[#122B4D] text-[#C59B27] shrink-0 mt-0.5">
@@ -65,7 +65,7 @@
                 </div>
             </div>
 
-            <!-- Bottom Reassurance -->
+            <!-- Informasi Keamanan Sistem -->
             <div class="relative z-10 flex items-center justify-between text-[11px] text-slate-400">
                 <span>Akses Cepat &bull; Khusus Consignee</span>
                 <span class="flex items-center space-x-1 font-mono text-[#C59B27]">
@@ -77,10 +77,10 @@
             </div>
         </div>
 
-        <!-- Right Side: Clean Form Card -->
+        <!-- Sisi Kanan: Kartu Formulir Pendaftaran -->
         <div class="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between bg-white">
             <div>
-                <!-- Form Header -->
+                <!-- Header Formulir -->
                 <div class="mb-6">
                     <div class="flex items-center justify-between gap-2">
                         <h2 class="text-2xl font-extrabold text-[#0B1F3A] tracking-tight">Pendaftaran Akun Pelanggan</h2>
@@ -93,7 +93,7 @@
                     </p>
                 </div>
 
-                <!-- Validation Errors Display -->
+                <!-- Tampilan Pesan Kesalahan Validasi -->
                 @if ($errors->any())
                     <div class="mb-5 p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800">
                         <div class="flex items-center space-x-2 font-semibold mb-1">
@@ -110,7 +110,7 @@
                     </div>
                 @endif
 
-                <!-- Register Form -->
+                <!-- Formulir Pendaftaran (Register) -->
                 <form action="{{ route('register') }}" method="POST" class="space-y-4">
                     @csrf
 
@@ -199,7 +199,7 @@
                 </div>
             </div>
 
-            <!-- Role Disclaimer -->
+            <!-- Informasi Peran Pengguna (Role) -->
             <div class="mt-6 pt-3 border-t border-slate-200 text-[11px] text-slate-400 flex items-center justify-between">
                 <span>Hak Akses: Konsinyee Pelanggan</span>
                 <span class="text-slate-500 font-mono">Role: CUSTOMER</span>

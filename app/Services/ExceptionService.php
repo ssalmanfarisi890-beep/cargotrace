@@ -19,8 +19,8 @@ class ExceptionService
     ) {}
 
     /**
-     * Create a new cargo incident / shipment exception in OPEN status.
-     * Preserves current ETA intact without automatic shifting to maintain Phase 5 calculation consistency.
+     * Mencatat insiden kendala kargo baru (shipment exception) dengan status awal OPEN.
+     * Mempertahankan ETA saat ini tetap utuh tanpa pergeseran otomatis demi konsistensi kalkulasi Fase 5.
      *
      * @param Shipment $shipment
      * @param array<string, mixed> $data
@@ -64,7 +64,7 @@ class ExceptionService
                 $actor->id
             );
 
-            // Trigger exception logged notification
+            // Picu pengiriman notifikasi pelaporan kendala kargo
             $this->notificationService->notifyExceptionLogged($shipment, $exception);
 
             return $exception;
@@ -72,8 +72,8 @@ class ExceptionService
     }
 
     /**
-     * Advance exception lifecycle status and append operational notes.
-     * Enforces strict state transitions (OPEN -> INVESTIGATING -> RESOLVED).
+     * Memajukan status siklus kendala kargo dan menambahkan catatan operasional.
+     * Menerapkan transisi status yang ketat (OPEN -> INVESTIGATING -> RESOLVED).
      *
      * @param ShipmentException $exception
      * @param ExceptionStatus $newStatus
@@ -104,7 +104,7 @@ class ExceptionService
             $oldStatus = $exception->status;
             $oldDescription = $exception->description;
 
-            // Append structured resolution / operational notes to description
+            // Tambahkan catatan penyelesaian / catatan operasional terstruktur ke dalam deskripsi
             if (! empty($notes) && trim($notes) !== '') {
                 $timestampStr = now()->format('Y-m-d H:i');
                 $statusLabel = $newStatus->label();
@@ -140,7 +140,7 @@ class ExceptionService
                 $actor->id
             );
 
-            // Trigger resolution alert when exception is resolved
+            // Picu notifikasi saat kendala kargo berhasil diselesaikan (RESOLVED)
             if ($newStatus === ExceptionStatus::RESOLVED) {
                 $this->notificationService->notifyExceptionResolved($exception->shipment, $exception, $actor);
             }

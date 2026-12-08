@@ -31,16 +31,18 @@ class ShipmentController extends Controller
     ) {}
 
     /**
-     * Display a listing of shipments with search, filtering, sorting, and pagination.
-     * Enforces Customer Data Isolation strictly at query root.
+     * Menampilkan daftar pengiriman kargo dengan pencarian, filter, pengurutan, dan pagination.
+     * Menerapkan Isolasi Data Pelanggan secara ketat pada kueri utama.
      */
     public function index(Request $request): View
     {
         $this->authorize('viewAny', Shipment::class);
 
+        $this->etaService->syncOverdueShipments();
+
         $user = Auth::user();
 
-        // 1. Root Query & Strict Customer Data Isolation
+        // 1. Kueri Utama & Isolasi Data Pelanggan yang Ketat
         $query = Shipment::with([
             'customer',
             'carrier',
@@ -51,17 +53,17 @@ class ShipmentController extends Controller
         ]);
 
         if ($user->isCustomer()) {
-            // Customer can NEVER see or search shipments belonging to other users
+            // Pelanggan TIDAK DAPAT melihat atau mencari kargo milik pengguna lain
             $query->where('customer_id', $user->id);
         }
 
-        // 2. Search by tracking_number
+        // 2. Pencarian berdasarkan nomor resi (tracking_number)
         if ($request->filled('search')) {
             $searchTerm = trim($request->input('search'));
             $query->where('tracking_number', 'like', "%{$searchTerm}%");
         }
 
-        // 3. Filters
+        // 3. Filter data
         if ($request->filled('status')) {
             $query->where('current_status', $request->input('status'));
         }
@@ -83,23 +85,23 @@ class ShipmentController extends Controller
             $query->where('is_delayed', $isDelayed);
         }
 
-        // 4. Sorting
+        // 4. Pengurutan (sorting)
         if ($request->input('sort') === 'oldest') {
             $query->orderBy('created_at', 'asc');
         } else {
-            // Default newest
+            // Standar: data terbaru lebih dahulu
             $query->orderBy('created_at', 'desc');
         }
 
-        // 5. Pagination
+        // 5. Paginasi halaman
         $shipments = $query->paginate(10)->withQueryString();
 
-        // Metadata for filter dropdowns and quick filter status pills
+        // Metadata untuk menu dropdown filter dan filter cepat status
         $carriers = Carrier::orderBy('name')->get();
         $locations = Location::orderBy('city')->get();
         $statuses = ShipmentStatus::cases();
 
-        // Calculate dynamic shipment counts by status for quick filter pills
+        // Menghitung jumlah kargo dinamis per status untuk tombol filter cepat
         $countQuery = Shipment::query();
         if ($user->isCustomer()) {
             $countQuery->where('customer_id', $user->id);
@@ -129,7 +131,7 @@ class ShipmentController extends Controller
     }
 
     /**
-     * Show the form for creating a new shipment.
+     * Menampilkan formulir pendaftaran pengiriman kargo baru.
      */
     public function create(): View
     {
@@ -158,7 +160,7 @@ class ShipmentController extends Controller
     }
 
     /**
-     * Store a newly created shipment in storage.
+     * Menyimpan pengiriman kargo baru ke database.
      */
     public function store(StoreShipmentRequest $request): RedirectResponse
     {
@@ -175,11 +177,13 @@ class ShipmentController extends Controller
     }
 
     /**
-     * Display the specified shipment.
+     * Menampilkan rincian data pengiriman kargo tertentu.
      */
     public function show(Shipment $shipment): View
     {
         $this->authorize('view', $shipment);
+
+        $this->etaService->syncShipmentDelay($shipment);
 
         $shipment->load([
             'customer',
@@ -197,7 +201,7 @@ class ShipmentController extends Controller
         $locations = Location::orderBy('city')->get();
         $mapData = $this->shipmentMapService->buildMapData($shipment);
 
-        // Fetch real-time weather at latest known location
+        // Ambil informasi cuaca terkini di lokasi titik pantau terakhir
         $weatherLat = $mapData['latest_location']['latitude'] ?? null;
         $weatherLng = $mapData['latest_location']['longitude'] ?? null;
         $weatherLocationName = $mapData['latest_location']['location_name'] ?? null;
@@ -212,7 +216,7 @@ class ShipmentController extends Controller
     }
 
     /**
-     * Show the form for editing the specified shipment.
+     * Menampilkan formulir pengeditan data kargo.
      */
     public function edit(Shipment $shipment): View
     {
@@ -252,7 +256,7 @@ class ShipmentController extends Controller
     }
 
     /**
-     * Update the specified shipment in storage.
+     * Memperbarui data pengiriman kargo di database.
      */
     public function update(UpdateShipmentRequest $request, Shipment $shipment): RedirectResponse
     {
@@ -269,7 +273,7 @@ class ShipmentController extends Controller
     }
 
     /**
-     * Remove the specified shipment from storage.
+     * Menghapus pengiriman kargo dari database.
      */
     public function destroy(Shipment $shipment): RedirectResponse
     {
@@ -283,8 +287,8 @@ class ShipmentController extends Controller
     }
 
     /**
-     * Update the estimated arrival (ETA) for a shipment.
-     * Permitted for ADMIN and OPERATOR, recalculates delay metrics automatically.
+     * Memperbarui estimasi waktu tiba (ETA) pengiriman.
+     * Diizinkan untuk ADMIN dan OPERATOR, menghitung ulang metrik keterlambatan secara otomatis.
      */
     public function updateEta(UpdateShipmentEtaRequest $request, Shipment $shipment): RedirectResponse
     {

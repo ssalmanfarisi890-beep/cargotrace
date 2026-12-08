@@ -19,17 +19,17 @@ class EtaService
     ) {}
 
     /**
-     * Evaluate delay metrics for a shipment against its expected arrival milestone.
-     * Uses Carbon with application timezone for consistent deterministic calculations.
+     * Mengevaluasi metrik keterlambatan pengiriman kargo terhadap target waktu tiba (expected arrival).
+     * Menggunakan Carbon dengan zona waktu aplikasi untuk kalkulasi yang konsisten dan deterministik.
      *
      * @param Shipment $shipment
-     * @return bool True if delayed, false otherwise
+     * @return bool True jika kargo terlambat, false jika tepat waktu
      */
     public function evaluateDelay(Shipment $shipment): bool
     {
         $timezone = config('app.timezone', 'UTC');
 
-        // Fallback: if current_eta is null, initialize with expected_arrival
+        // Cadangan: jika current_eta bernilai null, inisialisasi dengan expected_arrival
         if (! $shipment->current_eta && $shipment->expected_arrival) {
             $shipment->current_eta = $shipment->expected_arrival->copy();
         }
@@ -43,8 +43,18 @@ class EtaService
 
         $expectedArrival = $shipment->expected_arrival->copy()->setTimezone($timezone);
         $currentEta = $shipment->current_eta->copy()->setTimezone($timezone);
+        $now = Carbon::now($timezone);
 
-        if ($currentEta->lte($expectedArrival)) {
+        $comparisonTarget = null;
+
+        if ($currentEta->gt($expectedArrival)) {
+            $comparisonTarget = $currentEta;
+        } elseif ($shipment->current_status !== ShipmentStatus::DELIVERED && $now->gt($expectedArrival)) {
+            // Expected Arrival sudah terlewati, pengiriman belum DELIVERED, dan Current ETA tidak diperbarui melewati jadwal kedatangan
+            $comparisonTarget = $now;
+        }
+
+        if ($comparisonTarget === null) {
             $shipment->is_delayed = false;
             $shipment->delay_hours = 0;
             $shipment->delay_severity = DelaySeverity::NONE;
@@ -52,8 +62,7 @@ class EtaService
             return false;
         }
 
-        // Current ETA exceeds expected arrival -> compute delay duration
-        $diffMinutes = $expectedArrival->diffInMinutes($currentEta, false);
+        $diffMinutes = $expectedArrival->diffInMinutes($comparisonTarget, false);
         $delayHours = (int) max(1, ceil($diffMinutes / 60));
 
         $lowMax = (int) config('cargotrace.delay_thresholds.low_max_hours', 6);
@@ -73,8 +82,8 @@ class EtaService
     }
 
     /**
-     * Manually update a shipment's estimated arrival (ETA) with audit logging.
-     * Rejects updates on DELIVERED shipments to maintain lifecycle integrity.
+     * Memperbarui estimasi waktu tiba (ETA) pengiriman secara manual disertai pencatatan log audit.
+     * Menolak pembaruan jika status kargo sudah DELIVERED untuk menjaga integritas siklus hidup.
      *
      * @param Shipment $shipment
      * @param Carbon $newEta
@@ -102,12 +111,12 @@ class EtaService
             $this->evaluateDelay($shipment);
             $shipment->save();
 
-            // Notify if shipment transitioned into delay or severity increased
-            if ($shipment->is_delayed && (! $oldIsDelayed || $shipment->delay_severity->value !== $oldSeverity?->value)) {
+            // Beri notifikasi jika pengiriman beralih terlambat atau tingkat keparahannya meningkat
+            if ($this->shouldNotifyDelay($oldIsDelayed, $oldSeverity, $shipment)) {
                 $this->notificationService->notifyDelayDetected($shipment);
             }
 
-            // Record to audit logs
+            // Catat riwayat perubahan ke log audit
             $this->auditLogService->record(
                 'shipment.eta_updated',
                 $shipment,
@@ -132,7 +141,7 @@ class EtaService
     }
 
     /**
-     * Synchronize and advance shipment ETA and delay metrics following a tracking event.
+     * Menyinkronkan dan memajukan ETA serta metrik keterlambatan kargo setelah peristiwa checkpoint pelacakan.
      *
      * @param Shipment $shipment
      * @param TrackingEvent $event
@@ -146,13 +155,13 @@ class EtaService
         $oldSeverity = $shipment->delay_severity;
 
         if ($requestedEta !== null) {
-            // Operator explicitly supplied a newly evaluated ETA
+            // Operator secara eksplisit memasukkan estimasi waktu tiba (ETA) evaluasi baru
             $shipment->current_eta = $requestedEta->copy()->setTimezone($timezone);
         } elseif ($event->status === ShipmentStatus::DELIVERED) {
-            // Delivered shipment: compare final arrival timestamp against expected arrival
+            // Kargo terkirim (DELIVERED): bandingkan waktu kedatangan akhir terhadap target waktu tiba
             $shipment->current_eta = $event->event_timestamp->copy()->setTimezone($timezone);
         } elseif ($event->status !== ShipmentStatus::DELIVERED) {
-            // Active transit: check if checkpoint passed current ETA
+            // Kargo dalam perjalanan: periksa apakah checkpoint telah melewati ETA saat ini
             $currentEta = $shipment->current_eta ?? $shipment->expected_arrival;
 
             if ($currentEta && $event->event_timestamp->gt($currentEta)) {
@@ -164,11 +173,96 @@ class EtaService
         $this->evaluateDelay($shipment);
         $shipment->save();
 
-        // Notify if shipment transitioned into delay or severity increased
-        if ($shipment->is_delayed && (! $oldIsDelayed || $shipment->delay_severity->value !== $oldSeverity?->value)) {
+        // Beri notifikasi jika pengiriman beralih terlambat atau tingkat keparahannya meningkat
+        if ($this->shouldNotifyDelay($oldIsDelayed, $oldSeverity, $shipment)) {
             $this->notificationService->notifyDelayDetected($shipment);
         }
 
         return $shipment;
+    }
+
+    /**
+     * Mengevaluasi dan menyinkronkan status keterlambatan satu pengiriman ke database secara aman.
+     * Mencegah notifikasi berulang apabila status terlambat dan tingkat keparahan tidak meningkat.
+     */
+    public function syncShipmentDelay(Shipment $shipment, bool $notify = true): bool
+    {
+        $this->evaluateDelay($shipment);
+
+        if (! $shipment->exists || ! $shipment->isDirty(['is_delayed', 'delay_hours', 'delay_severity', 'current_eta'])) {
+            return false;
+        }
+
+        return DB::transaction(function () use ($shipment, $notify) {
+            $locked = Shipment::whereKey($shipment->id)
+                ->lockForUpdate()
+                ->first(['id', 'is_delayed', 'delay_severity']);
+
+            $oldIsDelayed = $locked ? (bool) $locked->is_delayed : false;
+            $oldSeverity = $locked?->delay_severity;
+
+            $shipment->save();
+
+            if ($notify && $this->shouldNotifyDelay($oldIsDelayed, $oldSeverity, $shipment)) {
+                $this->notificationService->notifyDelayDetected($shipment);
+            }
+
+            return true;
+        });
+    }
+
+    /**
+     * Memperbarui metrik keterlambatan untuk semua pengiriman aktif yang telah melewati expected_arrival.
+     */
+    public function syncOverdueShipments(bool $notify = true): int
+    {
+        $timezone = config('app.timezone', 'UTC');
+        $now = Carbon::now($timezone);
+
+        $candidates = Shipment::query()
+            ->where('current_status', '!=', ShipmentStatus::DELIVERED->value)
+            ->whereNotNull('expected_arrival')
+            ->where('expected_arrival', '<', $now)
+            ->where(function ($query) {
+                $query->whereColumn('current_eta', '<=', 'expected_arrival')
+                    ->orWhereNull('current_eta')
+                    ->orWhere('is_delayed', false);
+            })
+            ->get();
+
+        $updatedCount = 0;
+        foreach ($candidates as $shipment) {
+            if ($this->syncShipmentDelay($shipment, $notify)) {
+                $updatedCount++;
+            }
+        }
+
+        return $updatedCount;
+    }
+
+    /**
+     * Menentukan apakah notifikasi keterlambatan perlu dikirim (awal terlambat atau eskalasi severity).
+     */
+    protected function shouldNotifyDelay(?bool $oldIsDelayed, ?DelaySeverity $oldSeverity, Shipment $shipment): bool
+    {
+        if (! $shipment->is_delayed) {
+            return false;
+        }
+
+        if (! $oldIsDelayed) {
+            return true;
+        }
+
+        return $this->severityRank($shipment->delay_severity) > $this->severityRank($oldSeverity);
+    }
+
+    protected function severityRank(?DelaySeverity $severity): int
+    {
+        return match ($severity) {
+            DelaySeverity::LOW => 1,
+            DelaySeverity::MEDIUM => 2,
+            DelaySeverity::HIGH => 3,
+            default => 0,
+        };
     }
 }

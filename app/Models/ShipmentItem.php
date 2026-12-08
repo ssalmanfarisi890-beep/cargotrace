@@ -11,7 +11,7 @@ class ShipmentItem extends Model
     use HasFactory;
 
     /**
-     * The attributes that are mass assignable.
+     * Atribut yang dapat diisi secara massal (mass assignable).
      *
      * @var list<string>
      */
@@ -24,7 +24,7 @@ class ShipmentItem extends Model
     ];
 
     /**
-     * Get the attributes that should be cast.
+     * Mendapatkan atribut yang harus di-cast ke tipe data tertentu.
      *
      * @return array<string, string>
      */
@@ -37,7 +37,7 @@ class ShipmentItem extends Model
     }
 
     /**
-     * Shipment that includes this cargo item.
+     * Relasi: Pengiriman kargo yang memuat item barang ini.
      */
     public function shipment(): BelongsTo
     {

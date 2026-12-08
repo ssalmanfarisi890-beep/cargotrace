@@ -12,7 +12,7 @@ class AuditLog extends Model
     use HasFactory;
 
     /**
-     * The attributes that are mass assignable.
+     * Atribut yang dapat diisi secara massal (mass assignable).
      *
      * @var list<string>
      */
@@ -26,7 +26,7 @@ class AuditLog extends Model
     ];
 
     /**
-     * Get the attributes that should be cast.
+     * Mendapatkan atribut yang harus di-cast ke tipe data tertentu.
      *
      * @return array<string, string>
      */
@@ -39,7 +39,7 @@ class AuditLog extends Model
     }
 
     /**
-     * User who triggered this audit log action.
+     * Relasi: Pengguna yang memicu aksi log audit ini.
      */
     public function user(): BelongsTo
     {
@@ -47,7 +47,7 @@ class AuditLog extends Model
     }
 
     /**
-     * Target auditable entity (Shipment, TrackingEvent, Exception, etc.).
+     * Relasi polimorfik: Entitas target audit (Shipment, TrackingEvent, Exception, dll).
      */
     public function auditable(): MorphTo
     {

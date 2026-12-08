@@ -9,7 +9,7 @@ use App\Models\Shipment;
 class ShipmentMapService
 {
     /**
-     * Build structured, validated geographical data for Leaflet map visualization.
+     * Menyusun data geografis terstruktur dan tervalidasi untuk visualisasi peta Leaflet.
      *
      * @return array{
      *     has_map_data: bool,
@@ -32,7 +32,7 @@ class ShipmentMapService
      */
     public function buildMapData(Shipment $shipment): array
     {
-        // Ensure necessary relationships are loaded chronologically
+        // Pastikan relasi yang diperlukan telah dimuat secara kronologis
         $shipment->loadMissing([
             'carrier',
             'originLocation',
@@ -40,7 +40,7 @@ class ShipmentMapService
             'trackingEvents' => fn ($query) => $query->orderBy('event_timestamp', 'asc')->orderBy('id', 'asc'),
         ]);
 
-        // 1. Validate Origin Location coordinates
+        // 1. Validasi koordinat Lokasi Asal (Origin)
         $origin = null;
         $originValid = false;
         if ($shipment->originLocation) {
@@ -63,7 +63,7 @@ class ShipmentMapService
             ];
         }
 
-        // 2. Validate Destination Location coordinates
+        // 2. Validasi koordinat Lokasi Tujuan (Destination)
         $destination = null;
         $destinationValid = false;
         if ($shipment->destinationLocation) {
@@ -86,7 +86,7 @@ class ShipmentMapService
             ];
         }
 
-        // 3. Process Tracking Events chronologically
+        // 3. Proses riwayat checkpoint pelacakan secara kronologis
         $events = $shipment->trackingEvents->sortBy([
             ['event_timestamp', 'asc'],
             ['id', 'asc'],
@@ -126,7 +126,7 @@ class ShipmentMapService
             }
         }
 
-        // 4. Determine Latest / Current Location
+        // 4. Tentukan Lokasi Terkini / Posisi Terakhir Kargo
         $latestLocation = null;
         if (count($validEvents) > 0) {
             $latestEvent = end($validEvents);
@@ -144,7 +144,7 @@ class ShipmentMapService
                 'is_origin_fallback' => false,
             ];
         } elseif ($originValid) {
-            // Fallback to origin hub if no valid tracking event coordinates are recorded
+            // Gunakan hub asal sebagai cadangan jika belum ada koordinat checkpoint yang valid
             $latestLocation = [
                 'type' => 'origin',
                 'title' => 'Origin Hub (Awaiting Transit)',
@@ -163,23 +163,23 @@ class ShipmentMapService
             ];
         }
 
-        // 5. Flag whether map has any valid geographical coordinates
+        // 5. Tandai apakah peta memiliki koordinat geografis yang valid
         $hasMapData = count($validEvents) > 0 || $originValid || $destinationValid;
 
-        // 6. Polyline coordinates: sequential line of valid tracking event points (backward compatible)
+        // 6. Koordinat Polyline: garis berurutan dari titik-titik checkpoint yang valid
         $polylineCoordinates = array_values(array_map(
             fn (array $e) => [$e['latitude'], $e['longitude']],
             $validEvents
         ));
 
-        // 7. Transit Route Coordinates: Full chain Origin -> Events -> Destination
+        // 7. Koordinat Rute Transit: Jalur lengkap Asal -> Checkpoint -> Tujuan
         $transitRouteCoordinates = [];
         if ($originValid) {
             $transitRouteCoordinates[] = [$origin['latitude'], $origin['longitude']];
         }
         foreach ($validEvents as $e) {
             $coord = [$e['latitude'], $e['longitude']];
-            // Avoid duplicate consecutive coordinates
+            // Hindari koordinat berturut-turut yang duplikat
             $last = end($transitRouteCoordinates);
             if (! $last || $last[0] !== $coord[0] || $last[1] !== $coord[1]) {
                 $transitRouteCoordinates[] = $coord;
@@ -193,7 +193,7 @@ class ShipmentMapService
             }
         }
 
-        // 8. Bounds points for fitting camera (Origin + Valid Events + Destination)
+        // 8. Titik pembatas (bounds) untuk menyesuaikan fokus kamera peta
         $boundsPoints = [];
         if ($originValid) {
             $boundsPoints[] = [$origin['latitude'], $origin['longitude']];
@@ -205,7 +205,7 @@ class ShipmentMapService
             $boundsPoints[] = [$destination['latitude'], $destination['longitude']];
         }
 
-        // 9. Carrier transport mode & distance
+        // 9. Moda transportasi kurir dan estimasi jarak tempuh
         $carrierMode = $this->detectCarrierMode($shipment->carrier);
         $distanceKm = null;
         if ($originValid && $destinationValid) {
@@ -217,7 +217,7 @@ class ShipmentMapService
             );
         }
 
-        // 10. Operational progress percentage based on status & milestones
+        // 10. Persentase progres operasional berdasarkan status dan milestone
         $progressPct = match ($shipment->current_status->value) {
             'DELIVERED' => 100,
             'IN_TRANSIT' => 65,
@@ -254,7 +254,7 @@ class ShipmentMapService
     }
 
     /**
-     * Validate whether given coordinate values fall within standard spherical GPS boundaries.
+     * Memvalidasi apakah nilai koordinat berada dalam batas bola bumi standar GPS.
      */
     public function isValidCoordinate(mixed $latitude, mixed $longitude): bool
     {
@@ -273,7 +273,7 @@ class ShipmentMapService
     }
 
     /**
-     * Classify logistics facility type and assign appropriate UI icon.
+     * Mengklasifikasikan jenis fasilitas logistik dan menentukan ikon UI yang sesuai.
      */
     public function detectFacilityType(string $name): array
     {
@@ -318,7 +318,7 @@ class ShipmentMapService
     }
 
     /**
-     * Detect dominant carrier transportation mode.
+     * Mendeteksi moda transportasi utama kurir ekspedisi.
      */
     public function detectCarrierMode(?Carrier $carrier): string
     {
@@ -344,7 +344,7 @@ class ShipmentMapService
     }
 
     /**
-     * Compute great-circle distance between two GPS coordinates using Haversine formula (km).
+     * Menghitung jarak lingkaran besar antara dua koordinat GPS dengan rumus Haversine (km).
      */
     public function calculateHaversineDistance(float $lat1, float $lon1, float $lat2, float $lon2): int
     {

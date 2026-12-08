@@ -16,7 +16,7 @@ class User extends Authenticatable
     use HasApiTokens, HasFactory, Notifiable;
 
     /**
-     * The attributes that are mass assignable.
+     * Atribut yang dapat diisi secara massal (mass assignable).
      *
      * @var list<string>
      */
@@ -28,7 +28,7 @@ class User extends Authenticatable
     ];
 
     /**
-     * The attributes that should be hidden for serialization.
+     * Atribut yang disembunyikan saat serialisasi model.
      *
      * @var list<string>
      */
@@ -38,7 +38,7 @@ class User extends Authenticatable
     ];
 
     /**
-     * Get the attributes that should be cast.
+     * Mendapatkan atribut yang harus di-cast ke tipe data tertentu.
      *
      * @return array<string, string>
      */
@@ -52,7 +52,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Shipments owned by this customer.
+     * Relasi: Daftar pengiriman kargo milik pelanggan ini.
      */
     public function shipments(): HasMany
     {
@@ -60,7 +60,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Tracking events recorded by this user.
+     * Relasi: Peristiwa checkpoint pelacakan yang dicatat oleh pengguna ini.
      */
     public function createdTrackingEvents(): HasMany
     {
@@ -68,7 +68,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Shipment exceptions logged by this user.
+     * Relasi: Kendala kargo yang dilaporkan oleh pengguna ini.
      */
     public function createdExceptions(): HasMany
     {
@@ -76,7 +76,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Shipment exceptions resolved by this user.
+     * Relasi: Kendala kargo yang diselesaikan oleh pengguna ini.
      */
     public function resolvedExceptions(): HasMany
     {
@@ -84,7 +84,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Notifications sent to this user.
+     * Relasi: Notifikasi yang dikirimkan ke pengguna ini.
      */
     public function notifications(): HasMany
     {
@@ -92,7 +92,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Audit logs triggered by this user.
+     * Relasi: Log audit yang dipicu oleh aktivitas pengguna ini.
      */
     public function auditLogs(): HasMany
     {
@@ -100,7 +100,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Check if user is an Administrator.
+     * Memeriksa apakah pengguna memiliki peran Administrator.
      */
     public function isAdmin(): bool
     {
@@ -108,7 +108,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Check if user is a Logistics Operator.
+     * Memeriksa apakah pengguna memiliki peran Operator Logistik.
      */
     public function isOperator(): bool
     {
@@ -116,7 +116,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Check if user is a Customer.
+     * Memeriksa apakah pengguna memiliki peran Pelanggan (Customer).
      */
     public function isCustomer(): bool
     {
@@ -124,7 +124,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Get the appropriate dashboard route name for this user.
+     * Mendapatkan nama rute dashboard yang sesuai untuk peran pengguna ini.
      */
     public function dashboardRoute(): string
     {
@@ -132,7 +132,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Get the appropriate dashboard URL for this user.
+     * Mendapatkan URL dashboard yang sesuai untuk peran pengguna ini.
      */
     public function dashboardUrl(): string
     {

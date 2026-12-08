@@ -17,7 +17,7 @@ class Shipment extends Model
     use HasFactory;
 
     /**
-     * The attributes that are mass assignable.
+     * Atribut yang dapat diisi secara massal (mass assignable).
      *
      * @var list<string>
      */
@@ -39,7 +39,7 @@ class Shipment extends Model
     ];
 
     /**
-     * Get the attributes that should be cast.
+     * Mendapatkan atribut yang harus di-cast ke tipe data tertentu.
      *
      * @return array<string, string>
      */
@@ -58,7 +58,7 @@ class Shipment extends Model
     }
 
     /**
-     * Customer who owns this shipment.
+     * Relasi: Pelanggan (Customer) pemilik pengiriman kargo ini.
      */
     public function customer(): BelongsTo
     {
@@ -66,7 +66,7 @@ class Shipment extends Model
     }
 
     /**
-     * Carrier assigned to transport this shipment.
+     * Relasi: Kurir ekspedisi yang ditugaskan mengangkut kargo ini.
      */
     public function carrier(): BelongsTo
     {
@@ -90,7 +90,7 @@ class Shipment extends Model
     }
 
     /**
-     * Item details inside this cargo shipment.
+     * Relasi: Rincian item barang di dalam pengiriman kargo ini.
      */
     public function items(): HasMany
     {
@@ -98,7 +98,7 @@ class Shipment extends Model
     }
 
     /**
-     * All tracking checkpoint events for this shipment.
+     * Relasi: Seluruh riwayat peristiwa checkpoint pelacakan untuk kargo ini.
      */
     public function trackingEvents(): HasMany
     {
@@ -106,7 +106,7 @@ class Shipment extends Model
     }
 
     /**
-     * The most recent tracking event.
+     * Relasi: Checkpoint pelacakan kargo yang paling baru.
      */
     public function latestTrackingEvent(): HasOne
     {
@@ -114,7 +114,7 @@ class Shipment extends Model
     }
 
     /**
-     * Exceptions and incidents recorded on this shipment.
+     * Relasi: Kendala dan insiden operasional yang tercatat pada kargo ini.
      */
     public function exceptions(): HasMany
     {
@@ -122,7 +122,7 @@ class Shipment extends Model
     }
 
     /**
-     * Notifications triggered by this shipment.
+     * Relasi: Notifikasi yang dipicu oleh pengiriman kargo ini.
      */
     public function notifications(): HasMany
     {
@@ -130,24 +130,44 @@ class Shipment extends Model
     }
 
     /**
-     * Recalculate delay duration and delay severity based on configured thresholds.
+     * Menghitung ulang durasi dan tingkat keparahan keterlambatan berdasarkan ambang batas konfigurasi.
      */
     public function refreshDelayMetrics(): void
     {
-        if ($this->current_eta && $this->expected_arrival) {
-            if ($this->current_eta->lte($this->expected_arrival)) {
-                $this->is_delayed = false;
-                $this->delay_hours = 0;
-                $this->delay_severity = DelaySeverity::NONE;
-            } else {
-                $diffMinutes = $this->expected_arrival->diffInMinutes($this->current_eta, false);
-                $diffHours = (int) max(1, ceil($diffMinutes / 60));
-
-                $this->is_delayed = true;
-                $this->delay_hours = $diffHours;
-                $this->delay_severity = DelaySeverity::fromDelayHours($diffHours);
-            }
+        if (! $this->current_eta && $this->expected_arrival) {
+            $this->current_eta = $this->expected_arrival->copy();
         }
+
+        if (! $this->current_eta || ! $this->expected_arrival) {
+            return;
+        }
+
+        $timezone = config('app.timezone', 'UTC');
+        $expectedArrival = $this->expected_arrival->copy()->setTimezone($timezone);
+        $currentEta = $this->current_eta->copy()->setTimezone($timezone);
+        $now = Carbon::now($timezone);
+
+        $comparisonTarget = null;
+        if ($currentEta->gt($expectedArrival)) {
+            $comparisonTarget = $currentEta;
+        } elseif ($this->current_status !== ShipmentStatus::DELIVERED && $now->gt($expectedArrival)) {
+            $comparisonTarget = $now;
+        }
+
+        if ($comparisonTarget === null) {
+            $this->is_delayed = false;
+            $this->delay_hours = 0;
+            $this->delay_severity = DelaySeverity::NONE;
+
+            return;
+        }
+
+        $diffMinutes = $expectedArrival->diffInMinutes($comparisonTarget, false);
+        $diffHours = (int) max(1, ceil($diffMinutes / 60));
+
+        $this->is_delayed = true;
+        $this->delay_hours = $diffHours;
+        $this->delay_severity = DelaySeverity::fromDelayHours($diffHours);
     }
 
     /**

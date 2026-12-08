@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 class AuthController extends Controller
 {
     /**
-     * Register a new Customer account via API.
+     * Mendaftarkan akun Pelanggan (Customer) baru melalui API.
      */
     public function register(Request $request): JsonResponse
     {
@@ -23,7 +23,7 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        // Security Hardening: enforce role CUSTOMER at backend regardless of external input
+        // Penguatan Keamanan: terapkan peran CUSTOMER di backend tanpa memedulikan input eksternal
         $user = User::create([
             'name' => trim($validated['name']),
             'email' => strtolower(trim($validated['email'])),
@@ -50,7 +50,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Authenticate user credentials and issue a Sanctum Bearer token.
+     * Mengautentikasi kredensial pengguna dan menerbitkan token Sanctum Bearer.
      */
     public function login(Request $request): JsonResponse
     {
@@ -86,7 +86,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Invalidate current Sanctum API token (Logout).
+     * Mencabut token API Sanctum yang sedang aktif (Logout).
      */
     public function logout(Request $request): JsonResponse
     {
@@ -98,7 +98,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Retrieve the authenticated user profile.
+     * Mengambil data profil pengguna yang sedang login.
      */
     public function user(Request $request): JsonResponse
     {

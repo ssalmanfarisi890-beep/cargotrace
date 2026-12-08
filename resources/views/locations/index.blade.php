@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="space-y-6">
-    <!-- Header -->
+    <!-- Header Halaman -->
     <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <div class="flex items-center space-x-3">
@@ -26,7 +26,7 @@
         </div>
     </div>
 
-    <!-- Locations Table -->
+    <!-- Tabel Lokasi & Pelabuhan/Hub -->
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
             <h2 class="text-base font-bold text-slate-900">Hub Transit Terdaftar</h2>

@@ -18,14 +18,14 @@ use Illuminate\Support\Facades\Route;
 | Web Routes
 |--------------------------------------------------------------------------
 |
-| CargoTrace Platform Routes:
-| Phase 1: Database & Seeders
-| Phase 2: Auth, RBAC & Customer Data Isolation
-| Phase 3: Master Data (Carriers & Locations) + Shipment Management & Items
+| Rute Platform CargoTrace:
+| Fase 1: Database & Data Awal (Seeders)
+| Fase 2: Autentikasi, Hak Akses (RBAC) & Isolasi Data Pelanggan
+| Fase 3: Data Master (Kurir & Lokasi) + Manajemen Pengiriman & Item Kargo
 |
 */
 
-// Root redirect
+// Pengalihan rute utama (root)
 Route::get('/', function () {
     if (Auth::check()) {
         return redirect(Auth::user()->dashboardUrl());
@@ -34,7 +34,7 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
-// Guest Authentication Routes
+// Rute Autentikasi Tamu (Guest)
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
@@ -43,15 +43,15 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
 });
 
-// Authenticated Routes
+// Rute untuk Pengguna yang Sudah Masuk (Terautentikasi)
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    // Admin Area (role: ADMIN)
+    // Area Khusus Administrator (peran: ADMIN)
     Route::middleware('role:ADMIN')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
 
-        // Master Data Management (Carriers & Locations)
+        // Manajemen Data Master (Kurir Ekspedisi & Hub Pelabuhan)
         Route::resource('carriers', CarrierController::class)->except(['show']);
         Route::resource('locations', LocationController::class)->except(['show']);
 
@@ -63,28 +63,28 @@ Route::middleware('auth')->group(function () {
         Route::get('/audit-logs/{auditLog}', [AuditLogController::class, 'show'])->name('audit-logs.show');
     });
 
-    // Operator Area (role: OPERATOR)
+    // Area Khusus Operator Logistik (peran: OPERATOR)
     Route::middleware('role:OPERATOR')->prefix('operator')->name('operator.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'operator'])->name('dashboard');
     });
 
-    // Customer Area (role: CUSTOMER)
+    // Area Khusus Pelanggan (peran: CUSTOMER)
     Route::middleware('role:CUSTOMER')->prefix('customer')->name('customer.')->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'customer'])->name('dashboard');
 
-        // Legacy/Backward-compatible route from Phase 2
+        // Rute kompatibilitas dari Fase 2
         Route::get('/shipments/{shipment}', [ShipmentController::class, 'show'])->name('shipments.show');
     });
 
-    // Unified Shipment Management (Authorization governed by ShipmentPolicy)
+    // Manajemen Pengiriman Kargo Terpadu (Otorisasi diatur oleh ShipmentPolicy)
     Route::resource('shipments', ShipmentController::class);
 
-    // Phase 5: ETA Calculation & Delay Detection
+    // Fase 5: Kalkulasi Estimasi Tiba (ETA) & Deteksi Keterlambatan
     Route::patch('/shipments/{shipment}/eta', [ShipmentController::class, 'updateEta'])
         ->middleware('role:ADMIN,OPERATOR')
         ->name('shipments.update-eta');
 
-    // Phase 4: Tracking System & Checkpoint Management
+    // Fase 4: Sistem Pelacakan & Manajemen Checkpoint Perjalanan
     Route::get('/track', [TrackingEventController::class, 'track'])->name('track');
     Route::post('/shipments/{shipment}/tracking-events', [TrackingEventController::class, 'store'])
         ->middleware('role:ADMIN,OPERATOR')
@@ -93,7 +93,7 @@ Route::middleware('auth')->group(function () {
         ->middleware('role:ADMIN')
         ->name('tracking-events.update');
 
-    // Phase 6: Shipment Exception Management
+    // Fase 6: Manajemen Kendala & Insiden Kargo (Exceptions)
     Route::get('/exceptions', [ShipmentExceptionController::class, 'index'])
         ->middleware('role:ADMIN,OPERATOR')
         ->name('exceptions.index');
@@ -106,7 +106,7 @@ Route::middleware('auth')->group(function () {
         ->middleware('role:ADMIN,OPERATOR')
         ->name('exceptions.update');
 
-    // Phase 8: Notification Management
+    // Fase 8: Manajemen Notifikasi Sistem
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::patch('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
     Route::patch('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');

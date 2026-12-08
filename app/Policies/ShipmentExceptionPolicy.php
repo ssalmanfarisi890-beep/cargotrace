@@ -10,8 +10,8 @@ use Illuminate\Auth\Access\Response;
 class ShipmentExceptionPolicy
 {
     /**
-     * Determine whether the user can view any cargo exceptions.
-     * Accessible only by Administrators and Logistics Operators.
+     * Menentukan apakah pengguna berhak melihat direktori kendala kargo.
+     * Hanya dapat diakses oleh Administrator dan Operator Logistik.
      */
     public function viewAny(User $user): bool|Response
     {
@@ -23,9 +23,9 @@ class ShipmentExceptionPolicy
     }
 
     /**
-     * Determine whether the user can view the specific cargo exception.
-     * Admins and Operators can view all exceptions.
-     * Customers can only view exceptions tied to shipments they own.
+     * Menentukan apakah pengguna berhak melihat rincian kendala kargo tertentu.
+     * Admin dan Operator dapat melihat seluruh kendala kargo.
+     * Pelanggan (Customer) hanya dapat melihat kendala pada pengiriman miliknya sendiri.
      */
     public function view(User $user, ShipmentException $exception): bool|Response
     {
@@ -41,8 +41,8 @@ class ShipmentExceptionPolicy
     }
 
     /**
-     * Determine whether the user can report/create a cargo exception.
-     * Restricted to Administrators and Logistics Operators.
+     * Menentukan apakah pengguna berhak melaporkan kendala kargo baru.
+     * Dibatasi hanya untuk Administrator dan Operator Logistik.
      */
     public function create(User $user): bool|Response
     {
@@ -54,8 +54,8 @@ class ShipmentExceptionPolicy
     }
 
     /**
-     * Determine whether the user can update the cargo exception status.
-     * Restricted to Administrators and Logistics Operators, and rejected if already RESOLVED.
+     * Menentukan apakah pengguna berhak memperbarui status kendala kargo.
+     * Dibatasi hanya untuk Administrator dan Operator Logistik, serta ditolak jika status sudah RESOLVED.
      */
     public function update(User $user, ShipmentException $exception): bool|Response
     {

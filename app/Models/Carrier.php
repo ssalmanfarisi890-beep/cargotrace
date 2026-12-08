@@ -12,7 +12,7 @@ class Carrier extends Model
     use HasFactory;
 
     /**
-     * The attributes that are mass assignable.
+     * Atribut yang dapat diisi secara massal (mass assignable).
      *
      * @var list<string>
      */
@@ -25,7 +25,7 @@ class Carrier extends Model
     ];
 
     /**
-     * Get the attributes that should be cast.
+     * Mendapatkan atribut yang harus di-cast ke tipe data tertentu.
      *
      * @return array<string, string>
      */
@@ -37,7 +37,7 @@ class Carrier extends Model
     }
 
     /**
-     * Shipments assigned to this carrier.
+     * Relasi: Daftar pengiriman yang ditugaskan ke kurir ekspedisi ini.
      */
     public function shipments(): HasMany
     {

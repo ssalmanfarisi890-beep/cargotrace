@@ -11,7 +11,7 @@ use Illuminate\Validation\Rule;
 class UpdateShipmentRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * Menentukan apakah pengguna memiliki otorisasi untuk membuat permintaan ini.
      */
     public function authorize(): bool
     {
@@ -19,7 +19,7 @@ class UpdateShipmentRequest extends FormRequest
     }
 
     /**
-     * Get the validation rules that apply to the request.
+     * Mendapatkan aturan validasi yang berlaku untuk permintaan ini.
      *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
@@ -40,7 +40,7 @@ class UpdateShipmentRequest extends FormRequest
             'expected_arrival' => ['required', 'date'],
         ];
 
-        // If shipment is in early stages (CREATED or BOOKED), customer, routes, departure and items can be edited
+        // Jika kargo masih pada tahap awal (CREATED atau BOOKED), data pelanggan, rute, keberangkatan, dan item dapat diedit
         $isEarlyStage = $shipment && in_array($shipment->current_status, [
             ShipmentStatus::CREATED,
             ShipmentStatus::BOOKED,
@@ -75,7 +75,7 @@ class UpdateShipmentRequest extends FormRequest
     }
 
     /**
-     * Custom validation messages.
+     * Pesan kesalahan kustom untuk validasi input.
      *
      * @return array<string, string>
      */

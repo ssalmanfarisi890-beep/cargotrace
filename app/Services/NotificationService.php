@@ -12,8 +12,8 @@ use App\Models\User;
 class NotificationService
 {
     /**
-     * Send a notification to a specific user with deduplication protection.
-     * Prevents duplicate alerts if identical notification was created within the last 5 minutes.
+     * Mengirimkan notifikasi ke pengguna tertentu dengan perlindungan anti-duplikasi.
+     * Mencegah notifikasi ganda jika notifikasi identik telah dibuat dalam 5 menit terakhir.
      *
      * @param int $userId
      * @param string $title
@@ -43,7 +43,7 @@ class NotificationService
     }
 
     /**
-     * Send notifications to multiple recipients.
+     * Mengirimkan notifikasi ke banyak penerima sekaligus.
      *
      * @param array<int> $userIds
      * @param string $title
@@ -67,7 +67,7 @@ class NotificationService
     }
 
     /**
-     * Retrieve all Admin and Operator user IDs for staff-level alerts.
+     * Mengambil seluruh ID pengguna Admin dan Operator untuk notifikasi tingkat staf.
      *
      * @return array<int>
      */
@@ -77,7 +77,7 @@ class NotificationService
     }
 
     /**
-     * Trigger alert when a new shipment is registered in the platform.
+     * Picu notifikasi saat pengiriman kargo baru berhasil didaftarkan ke sistem.
      */
     public function notifyShipmentCreated(Shipment $shipment): void
     {
@@ -91,7 +91,7 @@ class NotificationService
     }
 
     /**
-     * Trigger alert when a tracking checkpoint transitions shipment status.
+     * Picu notifikasi saat checkpoint pelacakan mengubah status siklus pengiriman kargo.
      */
     public function notifyStatusChanged(Shipment $shipment, ShipmentStatus $newStatus, string $locationName): void
     {
@@ -99,7 +99,7 @@ class NotificationService
         $message = "Consignment {$shipment->tracking_number} reached {$locationName}. Current milestone: {$newStatus->label()}.";
 
         $recipients = [$shipment->customer_id];
-        // For final delivery or key operational milestones, also notify staff
+        // Untuk pengiriman selesai atau milestone penting, beri tahu staf juga
         if ($newStatus === ShipmentStatus::DELIVERED || $newStatus === ShipmentStatus::PICKED_UP) {
             $recipients = array_merge($recipients, $this->getStaffUserIds());
         }
@@ -108,7 +108,7 @@ class NotificationService
     }
 
     /**
-     * Trigger alert when shipment schedule exceeds threshold into delay condition.
+     * Picu notifikasi saat jadwal kargo melewati batas toleransi menjadi terlambat.
      */
     public function notifyDelayDetected(Shipment $shipment): void
     {
@@ -121,7 +121,7 @@ class NotificationService
     }
 
     /**
-     * Trigger alert when a cargo exception / operational incident is logged.
+     * Picu notifikasi saat kendala kargo / insiden operasional dilaporkan.
      */
     public function notifyExceptionLogged(Shipment $shipment, ShipmentException $exception): void
     {
@@ -133,7 +133,7 @@ class NotificationService
     }
 
     /**
-     * Trigger alert when a cargo exception is marked as resolved.
+     * Picu notifikasi saat kendala kargo ditandai telah selesai (RESOLVED).
      */
     public function notifyExceptionResolved(Shipment $shipment, ShipmentException $exception, ?User $resolver = null): void
     {

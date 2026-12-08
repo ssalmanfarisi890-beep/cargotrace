@@ -9,7 +9,7 @@ enum UserRole: string
     case CUSTOMER = 'CUSTOMER';
 
     /**
-     * Get an array of all values.
+     * Mendapatkan array berisi semua nilai enum.
      *
      * @return array<string>
      */
@@ -19,7 +19,7 @@ enum UserRole: string
     }
 
     /**
-     * Human-readable label.
+     * Label teks yang mudah dibaca oleh pengguna.
      */
     public function label(): string
     {
@@ -31,7 +31,7 @@ enum UserRole: string
     }
 
     /**
-     * Determine the dashboard route name for this role.
+     * Menentukan nama rute dashboard untuk peran (role) ini.
      */
     public function dashboardRoute(): string
     {
@@ -43,7 +43,7 @@ enum UserRole: string
     }
 
     /**
-     * Determine the dashboard URL path for this role.
+     * Menentukan path URL dashboard untuk peran (role) ini.
      */
     public function dashboardUrl(): string
     {

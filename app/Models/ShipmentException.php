@@ -15,7 +15,7 @@ class ShipmentException extends Model
     use HasFactory;
 
     /**
-     * The attributes that are mass assignable.
+     * Atribut yang dapat diisi secara massal (mass assignable).
      *
      * @var list<string>
      */
@@ -31,7 +31,7 @@ class ShipmentException extends Model
     ];
 
     /**
-     * Get the attributes that should be cast.
+     * Mendapatkan atribut yang harus di-cast ke tipe data tertentu.
      *
      * @return array<string, string>
      */
@@ -46,7 +46,7 @@ class ShipmentException extends Model
     }
 
     /**
-     * Shipment affected by this exception.
+     * Relasi: Pengiriman kargo yang terdampak oleh kendala ini.
      */
     public function shipment(): BelongsTo
     {
@@ -54,7 +54,7 @@ class ShipmentException extends Model
     }
 
     /**
-     * User or operator who reported this exception.
+     * Relasi: Pengguna atau operator yang melaporkan kendala ini.
      */
     public function creator(): BelongsTo
     {
@@ -62,7 +62,7 @@ class ShipmentException extends Model
     }
 
     /**
-     * User or operator who resolved this exception.
+     * Relasi: Pengguna atau operator yang menyelesaikan kendala ini.
      */
     public function resolver(): BelongsTo
     {
@@ -70,7 +70,7 @@ class ShipmentException extends Model
     }
 
     /**
-     * Mark exception as resolved by a specific user.
+     * Menandai kendala kargo telah diselesaikan oleh pengguna tertentu.
      */
     public function markAsResolved(User $user): void
     {

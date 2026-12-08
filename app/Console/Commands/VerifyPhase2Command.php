@@ -12,21 +12,21 @@ use Illuminate\Support\Facades\Hash;
 class VerifyPhase2Command extends Command
 {
     /**
-     * The name and signature of the console command.
+     * Nama dan tanda tangan (signature) perintah konsol.
      *
      * @var string
      */
     protected $signature = 'cargotrace:verify-phase2 {--database= : The database connection to use}';
 
     /**
-     * The console command description.
+     * Deskripsi fungsi perintah konsol.
      *
      * @var string
      */
     protected $description = 'Verify CargoTrace Phase 2 Auth, RBAC, Dashboards, and Customer Data Isolation';
 
     /**
-     * Execute the console command.
+     * Mengeksekusi logika perintah konsol.
      */
     public function handle(): int
     {
@@ -57,7 +57,7 @@ class VerifyPhase2Command extends Command
         );
         $this->newLine();
 
-        // 2. Demo User Authentication Check
+        // 2. Pemeriksaan Autentikasi Akun Demo
         $this->comment("2. Demo Accounts Authentication & Redirection Check:");
         $testAccounts = [
             ['email' => 'admin@cargotrace.com', 'expectedRole' => UserRole::ADMIN, 'expectedUrl' => '/admin/dashboard'],
@@ -104,7 +104,7 @@ class VerifyPhase2Command extends Command
         $this->info("   [SUCCESS] RoleMiddleware correctly restricts routes by role parameter.");
         $this->newLine();
 
-        // 5. Customer Data Isolation & ShipmentPolicy Check
+        // 5. Pemeriksaan Isolasi Data Pelanggan & ShipmentPolicy
         $this->comment("5. ShipmentPolicy & Cross-Customer URL Tampering Isolation:");
         $policy = new ShipmentPolicy();
 

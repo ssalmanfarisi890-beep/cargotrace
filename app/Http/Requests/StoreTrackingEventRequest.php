@@ -10,7 +10,7 @@ use Illuminate\Validation\Rule;
 class StoreTrackingEventRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * Menentukan apakah pengguna memiliki otorisasi untuk membuat permintaan ini.
      */
     public function authorize(): bool
     {
@@ -28,7 +28,7 @@ class StoreTrackingEventRequest extends FormRequest
     }
 
     /**
-     * Get the validation rules that apply to the request.
+     * Mendapatkan aturan validasi yang berlaku untuk permintaan ini.
      *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
@@ -44,7 +44,7 @@ class StoreTrackingEventRequest extends FormRequest
     }
 
     /**
-     * Custom attribute labels for validation errors.
+     * Label kustom untuk nama atribut dalam pesan validasi.
      *
      * @return array<string, string>
      */

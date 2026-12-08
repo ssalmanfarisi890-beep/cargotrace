@@ -20,8 +20,8 @@ class TrackingService
     ) {}
 
     /**
-     * Record a new tracking checkpoint event on the shipment lifecycle.
-     * Enforces strict transition rules and chronological integrity in a database transaction.
+     * Mencatat checkpoint pelacakan baru pada siklus perjalanan kargo.
+     * Menerapkan aturan transisi yang ketat dan integritas kronologis dalam transaksi database.
      *
      * @param Shipment $shipment
      * @param array<string, mixed> $data
@@ -33,7 +33,7 @@ class TrackingService
     public function addEvent(Shipment $shipment, array $data, User $actor): TrackingEvent
     {
         return DB::transaction(function () use ($shipment, $data, $actor) {
-            // 1. Resolve and validate new status
+            // 1. Tentukan dan validasi status baru
             $newStatus = $data['status'] instanceof ShipmentStatus
                 ? $data['status']
                 : ShipmentStatus::from($data['status']);
@@ -49,7 +49,7 @@ class TrackingService
                 ]);
             }
 
-            // 2. Validate chronological ordering against the most recent event
+            // 2. Validasi urutan waktu kronologis terhadap checkpoint terbaru sebelumnya
             $eventTimestamp = Carbon::parse($data['event_timestamp']);
             $latestEvent = $shipment->trackingEvents()
                 ->orderBy('event_timestamp', 'desc')
@@ -64,7 +64,7 @@ class TrackingService
                 ]);
             }
 
-            // 3. Resolve location metadata & geo-coordinates
+            // 3. Dapatkan metadata lokasi dan koordinat geografis
             $locationId = ! empty($data['location_id']) ? (int) $data['location_id'] : null;
             $locationName = $data['location_name'] ?? null;
             $latitude = $data['latitude'] ?? null;
@@ -77,7 +77,7 @@ class TrackingService
                 $longitude = $location->longitude;
             }
 
-            // 4. Persist new immutable tracking event
+            // 4. Simpan catatan checkpoint pelacakan permanen yang baru
             $event = TrackingEvent::create([
                 'shipment_id' => $shipment->id,
                 'location_id' => $locationId,
@@ -90,7 +90,7 @@ class TrackingService
                 'created_by' => $actor->id,
             ]);
 
-            // 5. Update shipment current status if status has transitioned
+            // 5. Perbarui status kargo saat ini jika terjadi transisi status
             $oldStatus = $shipment->current_status;
             if ($oldStatus !== $newStatus) {
                 $shipment->current_status = $newStatus;
@@ -104,11 +104,11 @@ class TrackingService
                     $actor->id
                 );
 
-                // Trigger status transition notification
+                // Picu pengiriman notifikasi perubahan status kargo
                 $this->notificationService->notifyStatusChanged($shipment, $newStatus, $event->location_name);
             }
 
-            // 6. Record tracking event creation in audit logs
+            // 6. Catat penambahan checkpoint pelacakan ke log audit
             $this->auditLogService->record(
                 'tracking_event.created',
                 $event,
@@ -125,7 +125,7 @@ class TrackingService
                 $actor->id
             );
 
-            // 7. Synchronize ETA & evaluate delay metrics
+            // 7. Sinkronkan estimasi tiba (ETA) dan evaluasi metrik keterlambatan
             $requestedEta = ! empty($data['new_eta']) ? Carbon::parse($data['new_eta']) : null;
             $this->etaService->syncFromTrackingEvent($shipment, $event, $requestedEta);
 
@@ -134,8 +134,8 @@ class TrackingService
     }
 
     /**
-     * Update description of an existing tracking event.
-     * Preserves immutable audit history, timestamps, and geolocation while logging the update.
+     * Memperbarui deskripsi pada catatan checkpoint pelacakan yang sudah ada.
+     * Mempertahankan riwayat audit permanen, stempel waktu, dan koordinat seraya mencatat log perubahan.
      *
      * @param TrackingEvent $event
      * @param string $newDescription

@@ -15,7 +15,7 @@ use Illuminate\View\View;
 class AuthController extends Controller
 {
     /**
-     * Display the login view.
+     * Menampilkan halaman formulir masuk (login).
      */
     public function showLogin(): View|RedirectResponse
     {
@@ -27,7 +27,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Handle an incoming authentication request.
+     * Menangani permintaan autentikasi login yang masuk.
      */
     public function login(LoginRequest $request): RedirectResponse
     {
@@ -46,7 +46,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Display the registration view (Customer only).
+     * Menampilkan halaman registrasi akun (khusus Customer).
      */
     public function showRegister(): View|RedirectResponse
     {
@@ -58,11 +58,11 @@ class AuthController extends Controller
     }
 
     /**
-     * Handle an incoming customer registration request.
+     * Menangani permintaan registrasi akun pelanggan baru.
      */
     public function register(RegisterRequest $request): RedirectResponse
     {
-        // Enforce customer role in backend regardless of any client input
+        // Terapkan peran customer di backend tanpa memedulikan input dari client
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
@@ -78,7 +78,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Destroy an authenticated session.
+     * Menghapus sesi pengguna yang sedang aktif (logout).
      */
     public function logout(Request $request): RedirectResponse
     {

@@ -10,14 +10,14 @@ use Illuminate\View\View;
 class AuditLogController extends Controller
 {
     /**
-     * Display a listing of system audit logs with filters, search, and pagination.
-     * Strictly READ-ONLY and restricted to ADMIN.
+     * Menampilkan daftar log audit sistem dengan filter, pencarian, dan pagination.
+     * Bersifat hanya-baca (READ-ONLY) dan dibatasi khusus ADMIN.
      */
     public function index(Request $request): View
     {
         $query = AuditLog::with('user');
 
-        // Search by action or auditable_type
+        // Pencarian berdasarkan aksi atau tipe entitas
         if ($request->filled('search')) {
             $search = trim($request->input('search'));
             $query->where(function ($q) use ($search) {
@@ -31,12 +31,12 @@ class AuditLogController extends Controller
             });
         }
 
-        // Filter by user
+        // Filter berdasarkan pengguna
         if ($request->filled('user_id')) {
             $query->where('user_id', $request->input('user_id'));
         }
 
-        // Filter by action module prefix (carrier, location, shipment, tracking, exception, user)
+        // Filter berdasarkan awalan modul aksi (carrier, location, shipment, tracking, exception, user)
         if ($request->filled('action_module')) {
             $module = trim($request->input('action_module'));
             $query->where('action', 'like', "{$module}.%");
@@ -52,7 +52,7 @@ class AuditLogController extends Controller
             'unique_actors' => AuditLog::distinct('user_id')->count('user_id'),
         ];
 
-        // Fetch distinct users who have triggered audit logs
+        // Mengambil daftar pengguna unik yang tercatat di log audit
         $actors = User::whereIn('id', AuditLog::distinct()->pluck('user_id'))->get();
 
         $modules = [
@@ -68,7 +68,7 @@ class AuditLogController extends Controller
     }
 
     /**
-     * Display the detailed audit log entry.
+     * Menampilkan rincian entri log audit tertentu.
      */
     public function show(AuditLog $auditLog): View
     {

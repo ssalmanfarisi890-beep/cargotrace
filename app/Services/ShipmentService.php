@@ -19,15 +19,15 @@ class ShipmentService
     ) {}
 
     /**
-     * Generate a unique sequential tracking number in format CT-YYYY-XXX.
-     * Uses DB row locking to prevent race conditions and duplicate tracking numbers.
+     * Membuat nomor resi pelacakan berurutan yang unik dengan format CT-YYYY-XXX.
+     * Menggunakan penguncian baris database untuk mencegah race condition dan nomor resi duplikat.
      */
     public function generateUniqueTrackingNumber(): string
     {
         $year = date('Y');
         $prefix = "CT-{$year}-";
 
-        // Query shipments with row-level exclusive lock for current year
+        // Kueri pengiriman dengan kunci eksklusif tingkat baris untuk tahun berjalan
         $existingShipments = Shipment::where('tracking_number', 'like', "{$prefix}%")
             ->lockForUpdate()
             ->get();
@@ -48,7 +48,7 @@ class ShipmentService
     }
 
     /**
-     * Calculate total cargo weight from items array: sum(quantity * weight).
+     * Menghitung total berat kargo dari daftar item: total(kuantitas * berat).
      *
      * @param array<int, array<string, mixed>> $items
      * @return float
@@ -66,7 +66,7 @@ class ShipmentService
     }
 
     /**
-     * Create a new shipment with item lines and initial tracking checkpoint.
+     * Membuat pengiriman kargo baru beserta rincian item barang dan checkpoint awal.
      *
      * @param array<string, mixed> $data
      * @param array<int, array<string, mixed>> $items
@@ -75,16 +75,16 @@ class ShipmentService
     public function createShipment(array $data, array $items): Shipment
     {
         return DB::transaction(function () use ($data, $items) {
-            // 1. Generate unique sequential tracking number
+            // 1. Buat nomor resi berurutan yang unik
             $trackingNumber = $this->generateUniqueTrackingNumber();
 
-            // 2. Compute total weight consistently on server
+            // 2. Hitung total berat secara konsisten di sisi server
             $totalWeight = $this->calculateTotalWeight($items);
 
-            // 3. Resolve initial origin location details for tracking event
+            // 3. Dapatkan data lokasi asal untuk checkpoint pelacakan awal
             $origin = Location::findOrFail($data['origin_location_id']);
 
-            // 4. Create shipment record with CREATED status and default delay metrics
+            // 4. Buat data pengiriman dengan status CREATED dan metrik keterlambatan bawaan
             $shipment = Shipment::create([
                 'tracking_number' => $trackingNumber,
                 'customer_id' => $data['customer_id'],
@@ -102,11 +102,11 @@ class ShipmentService
                 'delay_severity' => DelaySeverity::NONE,
             ]);
 
-            // Evaluate initial delay metrics
+            // Evaluasi metrik keterlambatan awal
             $this->etaService->evaluateDelay($shipment);
             $shipment->save();
 
-            // 5. Save shipment items
+            // 5. Simpan daftar item barang kargo
             foreach ($items as $item) {
                 $shipment->items()->create([
                     'item_name' => $item['item_name'],
@@ -116,7 +116,7 @@ class ShipmentService
                 ]);
             }
 
-            // 6. Create initial tracking event record (status CREATED at origin)
+            // 6. Buat catatan checkpoint awal (status CREATED di hub asal)
             $shipment->trackingEvents()->create([
                 'location_id' => $origin->id,
                 'status' => ShipmentStatus::CREATED,
@@ -128,7 +128,7 @@ class ShipmentService
                 'created_by' => Auth::id() ?? $shipment->customer_id,
             ]);
 
-            // 7. Audit log recording
+            // 7. Catat aksi pembuatan kargo ke log audit
             $this->auditLogService->record(
                 'shipment.created',
                 $shipment,
@@ -145,7 +145,7 @@ class ShipmentService
                 ]
             );
 
-            // 8. Trigger shipment creation notification
+            // 8. Picu pengiriman notifikasi pendaftaran kargo
             $this->notificationService->notifyShipmentCreated($shipment);
 
             return $shipment;
@@ -153,7 +153,7 @@ class ShipmentService
     }
 
     /**
-     * Update an existing shipment and sync item lines if provided.
+     * Memperbarui data pengiriman kargo yang ada dan menyinkronkan rincian item jika diberikan.
      *
      * @param Shipment $shipment
      * @param array<string, mixed> $data
@@ -175,7 +175,7 @@ class ShipmentService
                 'current_status',
             ]);
 
-            // If items are provided, replace and recalculate weight
+            // Jika data item diberikan, perbarui dan hitung ulang total berat
             if ($items !== null && count($items) > 0) {
                 $data['total_weight'] = $this->calculateTotalWeight($items);
 
@@ -192,7 +192,7 @@ class ShipmentService
 
             $shipment->update($data);
 
-            // Recompute delay metrics if arrival or ETA adjusted
+            // Hitung ulang metrik keterlambatan jika target kedatangan atau ETA disesuaikan
             $this->etaService->evaluateDelay($shipment);
             $shipment->save();
 
@@ -220,7 +220,7 @@ class ShipmentService
     }
 
     /**
-     * Delete a shipment.
+     * Menghapus data pengiriman kargo dari sistem.
      *
      * @param Shipment $shipment
      * @return bool

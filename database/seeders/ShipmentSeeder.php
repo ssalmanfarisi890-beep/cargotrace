@@ -21,7 +21,7 @@ use Illuminate\Database\Seeder;
 class ShipmentSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Menjalankan proses seeding data ke database.
      */
     public function run(): void
     {
@@ -43,7 +43,7 @@ class ShipmentSeeder extends Seeder
         $locTokyo = Location::where('city', 'Tokyo')->firstOrFail();
 
         // -------------------------------------------------------------
-        // Shipment 1: CT-2026-001 (Customer 1 | Jakarta -> Singapore | Delivered, On-time)
+        // Pengiriman 1: CT-2026-001 (Pelanggan 1 | Jakarta -> Singapura | Terkirim, Tepat Waktu)
         // -------------------------------------------------------------
         $expDep1 = Carbon::parse('2026-11-01 08:00:00');
         $expArr1 = Carbon::parse('2026-11-03 16:00:00');
@@ -156,11 +156,11 @@ class ShipmentSeeder extends Seeder
         );
 
         // -------------------------------------------------------------
-        // Shipment 2: CT-2026-002 (Customer 1 | Jakarta -> Banda Aceh | In Transit, Low Delay 4h)
+        // Pengiriman 2: CT-2026-002 (Pelanggan 1 | Jakarta -> Banda Aceh | Dalam Perjalanan, Terlambat Ringan 4 Jam)
         // -------------------------------------------------------------
         $expDep2 = Carbon::parse('2026-11-12 09:00:00');
         $expArr2 = Carbon::parse('2026-11-15 12:00:00');
-        $eta2 = Carbon::parse('2026-11-15 16:00:00'); // 4 hours delay -> LOW
+        $eta2 = Carbon::parse('2026-11-15 16:00:00'); // Terlambat 4 jam -> TINGKAT RENDAH (LOW)
 
         $shipment2 = Shipment::updateOrCreate(
             ['tracking_number' => 'CT-2026-002'],
@@ -262,11 +262,11 @@ class ShipmentSeeder extends Seeder
         );
 
         // -------------------------------------------------------------
-        // Shipment 3: CT-2026-003 (Customer 2 | Tokyo -> Surabaya | In Transit, Medium Delay 18h)
+        // Pengiriman 3: CT-2026-003 (Pelanggan 2 | Tokyo -> Surabaya | Dalam Perjalanan, Terlambat Sedang 18 Jam)
         // -------------------------------------------------------------
         $expDep3 = Carbon::parse('2026-11-10 10:00:00');
         $expArr3 = Carbon::parse('2026-11-18 10:00:00');
-        $eta3 = Carbon::parse('2026-11-19 04:00:00'); // 18 hours delay -> MEDIUM
+        $eta3 = Carbon::parse('2026-11-19 04:00:00'); // Terlambat 18 jam -> TINGKAT SEDANG (MEDIUM)
 
         $shipment3 = Shipment::updateOrCreate(
             ['tracking_number' => 'CT-2026-003'],
@@ -368,11 +368,11 @@ class ShipmentSeeder extends Seeder
         );
 
         // -------------------------------------------------------------
-        // Shipment 4: CT-2026-004 (Customer 2 | Bangkok -> Jakarta | In Transit, High Delay 36h)
+        // Pengiriman 4: CT-2026-004 (Pelanggan 2 | Bangkok -> Jakarta | Dalam Perjalanan, Terlambat Berat 36 Jam)
         // -------------------------------------------------------------
         $expDep4 = Carbon::parse('2026-11-08 09:00:00');
         $expArr4 = Carbon::parse('2026-11-14 14:00:00');
-        $eta4 = Carbon::parse('2026-11-16 02:00:00'); // 36 hours delay -> HIGH
+        $eta4 = Carbon::parse('2026-11-16 02:00:00'); // Terlambat 36 jam -> TINGKAT TINGGI (HIGH)
 
         $shipment4 = Shipment::updateOrCreate(
             ['tracking_number' => 'CT-2026-004'],
@@ -474,11 +474,11 @@ class ShipmentSeeder extends Seeder
         );
 
         // -------------------------------------------------------------
-        // Shipment 5: CT-2026-005 (Customer 1 | Kuala Lumpur -> Surabaya | Picked Up, Resolved Documentation Issue)
+        // Pengiriman 5: CT-2026-005 (Pelanggan 1 | Kuala Lumpur -> Surabaya | Dijemput, Kendala Dokumen Terselesaikan)
         // -------------------------------------------------------------
         $expDep5 = Carbon::parse('2026-11-14 08:00:00');
         $expArr5 = Carbon::parse('2026-11-17 18:00:00');
-        $eta5 = Carbon::parse('2026-11-17 18:00:00'); // On-time -> NONE
+        $eta5 = Carbon::parse('2026-11-17 18:00:00'); // Tepat waktu -> TIDAK TERLAMBAT (NONE)
 
         $shipment5 = Shipment::updateOrCreate(
             ['tracking_number' => 'CT-2026-005'],
@@ -561,11 +561,11 @@ class ShipmentSeeder extends Seeder
         ]);
 
         // -------------------------------------------------------------
-        // Shipment 6: CT-2026-006 (Customer 2 | Surabaya -> Tokyo | Booked, On-time)
+        // Pengiriman 6: CT-2026-006 (Pelanggan 2 | Surabaya -> Tokyo | Dipesan, Tepat Waktu)
         // -------------------------------------------------------------
         $expDep6 = Carbon::parse('2026-11-16 10:00:00');
         $expArr6 = Carbon::parse('2026-11-23 14:00:00');
-        $eta6 = Carbon::parse('2026-11-23 14:00:00'); // On-time -> NONE
+        $eta6 = Carbon::parse('2026-11-23 14:00:00'); // Tepat waktu -> TIDAK TERLAMBAT (NONE)
 
         $shipment6 = Shipment::updateOrCreate(
             ['tracking_number' => 'CT-2026-006'],

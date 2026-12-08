@@ -13,21 +13,21 @@ use Illuminate\Console\Command;
 class VerifyPhase1Command extends Command
 {
     /**
-     * The name and signature of the console command.
+     * Nama dan tanda tangan (signature) perintah konsol.
      *
      * @var string
      */
     protected $signature = 'cargotrace:verify {--database= : The database connection to use}';
 
     /**
-     * The console command description.
+     * Deskripsi fungsi perintah konsol.
      *
      * @var string
      */
     protected $description = 'Verify CargoTrace Phase 1 database setup, models, enums, relationships, and seed data';
 
     /**
-     * Execute the console command.
+     * Mengeksekusi logika perintah konsol.
      */
     public function handle(): int
     {

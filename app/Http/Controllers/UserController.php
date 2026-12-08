@@ -20,13 +20,13 @@ class UserController extends Controller
     ) {}
 
     /**
-     * Display a listing of users with search, role filtering, and pagination.
+     * Menampilkan daftar pengguna dengan pencarian, filter peran (role), dan pagination.
      */
     public function index(Request $request): View
     {
         $query = User::withCount('shipments');
 
-        // Search by name or email
+        // Pencarian berdasarkan nama atau email
         if ($request->filled('search')) {
             $search = trim($request->input('search'));
             $query->where(function ($q) use ($search) {
@@ -35,7 +35,7 @@ class UserController extends Controller
             });
         }
 
-        // Filter by role
+        // Filter berdasarkan peran pengguna (role)
         if ($request->filled('role') && in_array($request->input('role'), array_column(UserRole::cases(), 'value'))) {
             $query->where('role', $request->input('role'));
         }
@@ -57,7 +57,7 @@ class UserController extends Controller
     }
 
     /**
-     * Show the form for creating a new user.
+     * Menampilkan formulir pendaftaran pengguna baru.
      */
     public function create(): View
     {
@@ -67,7 +67,7 @@ class UserController extends Controller
     }
 
     /**
-     * Store a newly created user in storage.
+     * Menyimpan akun pengguna baru ke database.
      */
     public function store(StoreUserRequest $request): RedirectResponse
     {
@@ -97,7 +97,7 @@ class UserController extends Controller
     }
 
     /**
-     * Display the specified user details.
+     * Menampilkan rincian data pengguna tertentu.
      */
     public function show(User $user): View
     {
@@ -113,7 +113,7 @@ class UserController extends Controller
     }
 
     /**
-     * Show the form for editing the specified user.
+     * Menampilkan formulir untuk mengubah data pengguna.
      */
     public function edit(User $user): View
     {
@@ -123,14 +123,14 @@ class UserController extends Controller
     }
 
     /**
-     * Update the specified user in storage.
+     * Memperbarui data pengguna di database.
      */
     public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
         $validated = $request->validated();
         $targetRole = UserRole::from($validated['role']);
 
-        // Security Guard: Prevent demoting the last Administrator
+        // Pengaman Keamanan: Cegah penurunan peran Administrator terakhir
         if ($user->isAdmin() && $targetRole !== UserRole::ADMIN) {
             $adminCount = User::where('role', UserRole::ADMIN)->count();
             if ($adminCount <= 1) {
@@ -177,16 +177,16 @@ class UserController extends Controller
     }
 
     /**
-     * Remove the specified user from storage.
+     * Menghapus akun pengguna dari database.
      */
     public function destroy(User $user): RedirectResponse
     {
-        // 1. Prevent deleting self
+        // 1. Cegah menghapus akun sendiri yang sedang login
         if ($user->id === Auth::id()) {
             return back()->with('error', 'Tindakan ditolak: Anda tidak dapat menghapus akun Anda sendiri saat sedang login.');
         }
 
-        // 2. Prevent deleting the last Administrator
+        // 2. Cegah menghapus Administrator terakhir di sistem
         if ($user->isAdmin()) {
             $adminCount = User::where('role', UserRole::ADMIN)->count();
             if ($adminCount <= 1) {
@@ -194,7 +194,7 @@ class UserController extends Controller
             }
         }
 
-        // 3. Safe Delete: Prevent deleting user with active shipments
+        // 3. Safe Delete: Cegah menghapus pengguna yang masih memiliki kargo aktif
         if ($user->shipments()->exists()) {
             $shipmentCount = $user->shipments()->count();
             return back()->with('error', "Gagal menghapus pengguna: '{$user->name}' memiliki {$shipmentCount} pengiriman aktif yang terdaftar di sistem. Nonaktifkan atau alihkan data pengiriman terlebih dahulu.");

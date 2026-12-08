@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="space-y-6">
-    <!-- Header -->
+    <!-- Header Halaman -->
     <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <div class="flex items-center space-x-3">
@@ -35,11 +35,11 @@
         @endif
     </div>
 
-    <!-- Search, Filter & Sort Toolbar -->
+    <!-- Toolbar Pencarian, Filter & Pengurutan -->
     <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
         <form action="{{ route('shipments.index') }}" method="GET" class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
-                <!-- Search by Tracking Number -->
+                <!-- Pencarian Berdasarkan Nomor Resi -->
                 <div class="sm:col-span-2">
                     <label for="search" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Cari No. Resi (Tracking #)</label>
                     <div class="relative">
@@ -52,7 +52,7 @@
                     </div>
                 </div>
 
-                <!-- Status Filter -->
+                <!-- Filter Status Pengiriman -->
                 <div>
                     <label for="status" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Status</label>
                     <select id="status" name="status" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#C59B27] focus:border-[#C59B27] bg-white">
@@ -65,7 +65,7 @@
                     </select>
                 </div>
 
-                <!-- Carrier Filter -->
+                <!-- Filter Mitra Ekspedisi -->
                 <div>
                     <label for="carrier_id" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Ekspedisi (Carrier)</label>
                     <select id="carrier_id" name="carrier_id" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#C59B27] focus:border-[#C59B27] bg-white">
@@ -78,7 +78,7 @@
                     </select>
                 </div>
 
-                <!-- Delay Condition -->
+                <!-- Filter Kondisi Keterlambatan -->
                 <div>
                     <label for="is_delayed" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Kondisi Keterlambatan</label>
                     <select id="is_delayed" name="is_delayed" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#C59B27] focus:border-[#C59B27] bg-white">
@@ -88,7 +88,7 @@
                     </select>
                 </div>
 
-                <!-- Sorting -->
+                <!-- Pengurutan Data -->
                 <div>
                     <label for="sort" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Urutan</label>
                     <select id="sort" name="sort" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#C59B27] focus:border-[#C59B27] bg-white">
@@ -98,7 +98,7 @@
                 </div>
             </div>
 
-            <!-- Route Origin & Destination Filter row -->
+            <!-- Baris Filter Lokasi Asal & Tujuan Rute -->
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-2 border-t border-slate-100 items-end">
                 <div>
                     <label for="origin_location_id" class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Hub Asal (Origin)</label>
@@ -136,7 +136,7 @@
         </form>
     </div>
 
-    <!-- Quick Filter Status Pills -->
+    <!-- Tombol Cepat Filter Status (Pills) -->
     <div class="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
             <div class="flex items-center space-x-2">
@@ -158,7 +158,7 @@
         </div>
 
         <div class="flex flex-wrap gap-2 pt-3 items-center">
-            <!-- All / Semua Status -->
+            <!-- Semua Status -->
             @php
                 $isAllActive = !request()->filled('status');
                 $allUrl = route('shipments.index', request()->except(['status', 'page']));
@@ -174,7 +174,7 @@
                 </span>
             </a>
 
-            <!-- Individual Status Pills -->
+            <!-- Tombol Filter Status Individual -->
             @foreach($statuses as $st)
                 @php
                     $isActive = request('status') === $st->value;
@@ -202,7 +202,7 @@
         </div>
     </div>
 
-    <!-- Shipments Table -->
+    <!-- Tabel Daftar Pengiriman Kargo -->
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
             <h2 class="text-base font-bold text-slate-900">Daftar Pengiriman Kargo</h2>
@@ -326,7 +326,7 @@
                         <tr>
                             <td colspan="{{ Auth::user()->isCustomer() ? 8 : 9 }}" class="py-14 px-6 text-center">
                                 @if(request()->hasAny(['search', 'status', 'carrier_id', 'origin_location_id', 'destination_location_id', 'is_delayed', 'sort']))
-                                    <!-- State 1: Filter / Search returned 0 results -->
+                                    <!-- Kondisi 1: Filter / Pencarian tidak menemukan data (0 hasil) -->
                                     <div class="max-w-md mx-auto space-y-3.5">
                                         <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 shadow-xs relative">
                                             <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -351,7 +351,7 @@
                                         </div>
                                     </div>
                                 @else
-                                    <!-- State 2: No shipments in database at all -->
+                                    <!-- Kondisi 2: Belum ada data pengiriman di database -->
                                     <div class="max-w-md mx-auto space-y-3.5">
                                         <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 shadow-xs relative">
                                             <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">

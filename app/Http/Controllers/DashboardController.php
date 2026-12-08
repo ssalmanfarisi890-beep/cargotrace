@@ -11,17 +11,24 @@ use App\Models\Location;
 use App\Models\Shipment;
 use App\Models\ShipmentException;
 use App\Models\User;
+use App\Services\EtaService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    public function __construct(
+        protected EtaService $etaService
+    ) {}
+
     /**
-     * Display the Admin Dashboard with system-wide analytics and visual charts.
+     * Menampilkan Dasbor Admin dengan analitik menyeluruh sistem dan grafik visual.
      */
     public function admin(): View
     {
+        $this->etaService->syncOverdueShipments();
+
         $stats = [
             'total_shipments' => Shipment::count(),
             'total_carriers' => Carrier::count(),
@@ -38,7 +45,7 @@ class DashboardController extends Controller
             'destinationLocation',
         ])->latest()->take(6)->get();
 
-        // 1. Chart Data: Distribusi Status Pengiriman (Donut Chart)
+        // 1. Data Grafik: Distribusi Status Pengiriman (Donut Chart)
         $statusChart = [
             'labels' => ['Created (Dibuat)', 'Booked (Dipesan)', 'Picked Up (Dijemput)', 'In Transit (Perjalanan)', 'Delivered (Terkirim)'],
             'data' => [
@@ -51,7 +58,7 @@ class DashboardController extends Controller
             'colors' => ['#64748b', '#6366f1', '#f59e0b', '#3b82f6', '#10b981'],
         ];
 
-        // 2. Chart Data: Analisis Tingkat Keterlambatan & Delay Severity (Bar Chart)
+        // 2. Data Grafik: Analisis Tingkat Keterlambatan & Tingkat Keparahan (Bar Chart)
         $delayChart = [
             'labels' => ['Tepat Waktu (NONE)', 'Keterlambatan Rendah (LOW)', 'Keterlambatan Sedang (MEDIUM)', 'Keterlambatan Kritis (HIGH)'],
             'data' => [
@@ -63,7 +70,7 @@ class DashboardController extends Controller
             'colors' => ['#10b981', '#f59e0b', '#f97316', '#ef4444'],
         ];
 
-        // 3. Chart Data: Aktivitas Pengiriman Berdasarkan Waktu (Periode / Bulan)
+        // 3. Data Grafik: Aktivitas Pengiriman Berdasarkan Waktu (Periode / Bulan)
         $activityGroup = Shipment::orderBy('expected_departure')
             ->get(['id', 'expected_departure', 'created_at'])
             ->groupBy(function ($item) {
@@ -74,7 +81,7 @@ class DashboardController extends Controller
             'data' => $activityGroup->map->count()->values()->toArray(),
         ];
 
-        // 4. Chart Data: Ringkasan Operasional (Terkirim, Dalam Perjalanan, Mengalami Kendala)
+        // 4. Data Grafik: Ringkasan Operasional (Terkirim, Dalam Perjalanan, Mengalami Kendala)
         $deliveredCount = Shipment::where('current_status', ShipmentStatus::DELIVERED)->count();
         $inTransitCount = Shipment::whereIn('current_status', [
             ShipmentStatus::BOOKED,
@@ -91,7 +98,7 @@ class DashboardController extends Controller
             'colors' => ['#10b981', '#3b82f6', '#ef4444'],
         ];
 
-        // 5. Chart Data: Beban Kargo Berdasarkan Mitra Carrier
+        // 5. Data Grafik: Beban Kargo Berdasarkan Mitra Ekspedisi (Carrier)
         $carriers = Carrier::withCount('shipments')->get();
         $carrierChart = [
             'labels' => $carriers->pluck('name')->toArray(),
@@ -110,10 +117,12 @@ class DashboardController extends Controller
     }
 
     /**
-     * Display the Operator Dashboard with logistics operational metrics.
+     * Menampilkan Dasbor Operator dengan metrik operasional logistik.
      */
     public function operator(): View
     {
+        $this->etaService->syncOverdueShipments();
+
         $stats = [
             'total_shipments' => Shipment::count(),
             'in_transit' => Shipment::where('current_status', ShipmentStatus::IN_TRANSIT)->count(),
@@ -138,13 +147,15 @@ class DashboardController extends Controller
     }
 
     /**
-     * Display the Customer Dashboard strictly isolated to logged-in customer's shipments.
+     * Menampilkan Dasbor Pelanggan yang terisolasi ketat untuk kargo milik pelanggan login.
      */
     public function customer(Request $request): View
     {
+        $this->etaService->syncOverdueShipments();
+
         $user = Auth::user();
 
-        // Strict customer data isolation
+        // Isolasi data pelanggan yang ketat
         $shipments = Shipment::with([
             'carrier',
             'originLocation',

@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="space-y-6 max-w-5xl mx-auto">
-    <!-- Top Back Navigation & Title -->
+    <!-- Tombol Kembali & Judul Halaman -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <a href="{{ route('customer.dashboard') }}" class="inline-flex items-center text-xs font-semibold text-[#0B1F3A] hover:text-[#C59B27] transition mb-2">
@@ -28,7 +28,7 @@
             <p class="text-xs text-slate-500 mt-1">Consignment ID #{{ $shipment->id }} &bull; Owned by {{ $shipment->customer->name }}</p>
         </div>
 
-        <!-- Delay Status Badge -->
+        <!-- Lencana Status Keterlambatan -->
         <div>
             @if($shipment->is_delayed)
                 <div class="px-4 py-2.5 rounded-lg bg-rose-50 border border-rose-200 text-right">
@@ -44,9 +44,9 @@
         </div>
     </div>
 
-    <!-- Overview Cards: Route & Timing -->
+    <!-- Kartu Ikhtisar: Rute & Jadwal Pengiriman -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- Origin & Destination -->
+        <!-- Lokasi Asal & Tujuan -->
         <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
             <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Rute Jalur Transit</h2>
             <div class="flex items-start justify-between">
@@ -70,7 +70,7 @@
             </div>
         </div>
 
-        <!-- Schedule & Milestone Times -->
+        <!-- Jadwal & Estimasi Waktu Tempuh -->
         <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
             <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Garis Waktu &amp; Milestone ETA</h2>
             <div class="grid grid-cols-2 gap-3 text-xs">
@@ -90,7 +90,7 @@
         </div>
     </div>
 
-    <!-- Cargo Items Table -->
+    <!-- Tabel Daftar Barang Kargo -->
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
             <h2 class="text-sm font-bold text-slate-900">Daftar Barang Kargo Konsinyasi</h2>
@@ -122,7 +122,7 @@
         </table>
     </div>
 
-    <!-- Tracking Event Checkpoints (Read-Only) -->
+    <!-- Riwayat Titik Pantau Pelacakan (Hanya-Baca) -->
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
         <div class="flex items-center justify-between pb-3 border-b border-slate-100">
             <h2 class="text-sm font-bold text-slate-900">Riwayat Pelacakan &amp; Titik Pantau</h2>
@@ -154,7 +154,7 @@
         </div>
     </div>
 
-    <!-- Exceptions Advisory (if any) -->
+    <!-- Pemberitahuan Kendala Pengiriman (jika ada) -->
     @if($shipment->exceptions->count() > 0)
         <div class="bg-rose-50 rounded-xl border border-rose-200 p-6">
             <h2 class="text-sm font-bold text-rose-900 mb-3">Pemberitahuan &amp; Kendala Kargo yang Dicatat</h2>

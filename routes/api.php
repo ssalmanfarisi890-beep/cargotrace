@@ -10,29 +10,29 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| CargoTrace REST API Routes (Laravel Sanctum)
+| Rute REST API CargoTrace (Laravel Sanctum)
 |--------------------------------------------------------------------------
 |
-| Stateless RESTful API endpoints matching CargoTrace UAS Brief Slides 12-13:
-| - Authentication & Token Issuance (POST /login, POST /register, POST /logout, GET /user)
-| - Shipments Management & Scoped Queries
-| - Multi-City Tracking Timeline Checkpoints
-| - Master Data: Carriers & Locations
-| - Cargo Exceptions & Incident Resolution
+| Endpoint RESTful API stateless sesuai Brief UAS CargoTrace Slide 12-13:
+| - Autentikasi & Penerbitan Token (POST /login, POST /register, POST /logout, GET /user)
+| - Manajemen Pengiriman Kargo & Kueri Terisolasi
+| - Riwayat Checkpoint Pelacakan Multi-Kota
+| - Data Master: Kurir Ekspedisi & Lokasi Hub/Terminal
+| - Kendala Kargo & Penyelesaian Insiden
 |
 */
 
-// Public Authentication Endpoints
+// Endpoint Autentikasi Publik
 Route::post('/register', [AuthController::class, 'register'])->name('api.register');
 Route::post('/login', [AuthController::class, 'login'])->name('api.login');
 
-// Protected API Endpoints (Requires Sanctum Bearer Token)
+// Endpoint API Terproteksi (Memerlukan Bearer Token Sanctum)
 Route::middleware('auth:sanctum')->group(function () {
-    // Current User Profile & Invalidate Token
+    // Profil Pengguna Saat Ini & Pencabutan Token
     Route::post('/logout', [AuthController::class, 'logout'])->name('api.logout');
     Route::get('/user', [AuthController::class, 'user'])->name('api.user');
 
-    // Shipments Management
+    // Manajemen Pengiriman Kargo
     Route::get('/shipments', [ShipmentController::class, 'index'])->name('api.shipments.index');
     Route::post('/shipments', [ShipmentController::class, 'store'])
         ->middleware('role:ADMIN,OPERATOR')
@@ -45,26 +45,26 @@ Route::middleware('auth:sanctum')->group(function () {
         ->middleware('role:ADMIN,OPERATOR')
         ->name('api.shipments.destroy');
 
-    // Tracking Events
+    // Riwayat Checkpoint Pelacakan
     Route::get('/shipments/{shipment}/tracking', [TrackingController::class, 'index'])
         ->name('api.tracking.index');
     Route::post('/shipments/{shipment}/tracking', [TrackingController::class, 'store'])
         ->middleware('role:ADMIN,OPERATOR')
         ->name('api.tracking.store');
 
-    // Carriers Master Data
+    // Data Master Kurir Ekspedisi
     Route::get('/carriers', [CarrierController::class, 'index'])->name('api.carriers.index');
     Route::post('/carriers', [CarrierController::class, 'store'])
         ->middleware('role:ADMIN')
         ->name('api.carriers.store');
 
-    // Locations Master Data
+    // Data Master Lokasi Hub / Terminal
     Route::get('/locations', [LocationController::class, 'index'])->name('api.locations.index');
     Route::post('/locations', [LocationController::class, 'store'])
         ->middleware('role:ADMIN')
         ->name('api.locations.store');
 
-    // Cargo Exceptions
+    // Kendala & Insiden Kargo
     Route::get('/shipments/{shipment}/exceptions', [ExceptionController::class, 'index'])
         ->name('api.exceptions.index');
     Route::post('/shipments/{shipment}/exceptions', [ExceptionController::class, 'store'])

@@ -1,0 +1,75 @@
+services:
+  - type: web
+    name: cargotrace
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: deployment/render-free
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: CargoTrace
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false
+      - key: APP_TIMEZONE
+        value: Asia/Jakarta
+      - key: APP_URL
+        sync: false
+      - key: APP_LOCALE
+        value: en
+      - key: APP_FALLBACK_LOCALE
+        value: en
+      - key: BCRYPT_ROUNDS
+        value: "12"
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: warning
+      - key: DB_CONNECTION
+        value: mysql
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_DATABASE
+        value: cargotrace
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: MYSQL_ATTR_SSL_CA
+        value: /etc/ssl/certs/ca-certificates.crt
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_LIFETIME
+        value: "120"
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: FILESYSTEM_DISK
+        value: local
+      - key: MAIL_MAILER
+        value: log
+      - key: CARGOTRACE_LOW_THRESHOLD
+        value: "6"
+      - key: CARGOTRACE_MEDIUM_THRESHOLD
+        value: "24"
+      - key: CARGOTRACE_DEFAULT_TRANSIT_BUFFER_HOURS
+        value: "12"
+      - key: OPEN_METEO_BASE_URL
+        value: https://api.open-meteo.com/v1
+      - key: WEATHER_API_TIMEOUT
+        value: "5"
+      - key: WEATHER_CACHE_MINUTES
+        value: "30"
+      - key: RUN_MIGRATIONS_ON_BOOT
+        value: "true"
+      - key: RUN_SEED_ON_BOOT
+        value: "true"

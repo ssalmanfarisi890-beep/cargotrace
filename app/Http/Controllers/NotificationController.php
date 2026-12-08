@@ -11,7 +11,7 @@ use Illuminate\View\View;
 class NotificationController extends Controller
 {
     /**
-     * Display a paginated listing of notifications for the authenticated user.
+     * Menampilkan daftar notifikasi berpaginasi untuk pengguna yang sedang login.
      */
     public function index(Request $request): View
     {
@@ -30,7 +30,7 @@ class NotificationController extends Controller
     }
 
     /**
-     * Mark a single notification as read.
+     * Menandai satu notifikasi tertentu sebagai telah dibaca.
      */
     public function markAsRead(Notification $notification): RedirectResponse
     {
@@ -42,7 +42,7 @@ class NotificationController extends Controller
     }
 
     /**
-     * Mark all notifications for the authenticated user as read.
+     * Menandai semua notifikasi milik pengguna sebagai telah dibaca.
      */
     public function markAllAsRead(): RedirectResponse
     {

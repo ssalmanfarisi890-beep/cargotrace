@@ -7,14 +7,14 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Menjalankan migration (membuat tabel/kolom ke database).
      */
     public function up(): void
     {
         Schema::create('audit_logs', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
-            $table->string('action')->index(); // e.g. CREATE_SHIPMENT, UPDATE_STATUS, LOG_EXCEPTION, RESOLVE_EXCEPTION
+            $table->string('action')->index(); // contoh: CREATE_SHIPMENT, UPDATE_STATUS, LOG_EXCEPTION, RESOLVE_EXCEPTION
             $table->string('auditable_type');
             $table->unsignedBigInteger('auditable_id');
             $table->json('old_values')->nullable();
@@ -26,7 +26,7 @@ return new class extends Migration
     }
 
     /**
-     * Reverse the migrations.
+     * Membatalkan migration (menghapus tabel/kolom dari database).
      */
     public function down(): void
     {

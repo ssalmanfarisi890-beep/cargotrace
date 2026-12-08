@@ -10,7 +10,7 @@ use Illuminate\Validation\Rules\Password;
 class UpdateUserRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * Menentukan apakah pengguna memiliki otorisasi untuk membuat permintaan ini.
      */
     public function authorize(): bool
     {
@@ -18,7 +18,7 @@ class UpdateUserRequest extends FormRequest
     }
 
     /**
-     * Get the validation rules that apply to the request.
+     * Mendapatkan aturan validasi yang berlaku untuk permintaan ini.
      *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
@@ -35,7 +35,7 @@ class UpdateUserRequest extends FormRequest
     }
 
     /**
-     * Custom messages for validation errors in Indonesian.
+     * Pesan kesalahan kustom untuk validasi input.
      *
      * @return array<string, string>
      */

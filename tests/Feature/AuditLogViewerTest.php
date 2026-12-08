@@ -61,12 +61,12 @@ class AuditLogViewerTest extends TestCase
 
     public function test_non_admins_cannot_access_audit_logs(): void
     {
-        // Operator denied (403)
+        // Akses Operator ditolak (403)
         $this->actingAs($this->operator)
             ->get(route('admin.audit-logs.index'))
             ->assertStatus(403);
 
-        // Customer denied (403)
+        // Akses Customer ditolak (403)
         $this->actingAs($this->customer)
             ->get(route('admin.audit-logs.index'))
             ->assertStatus(403);
@@ -90,12 +90,12 @@ class AuditLogViewerTest extends TestCase
             'new_values' => ['current_status' => 'IN_TRANSIT'],
         ]);
 
-        // Filter by user admin
+        // Filter berdasarkan pengguna admin
         $resUser = $this->actingAs($this->admin)->get(route('admin.audit-logs.index', ['user_id' => $this->admin->id]));
         $resUser->assertSee('carrier.created');
         $resUser->assertDontSee('shipment.updated');
 
-        // Filter by module shipment
+        // Filter berdasarkan modul kargo (shipment)
         $resModule = $this->actingAs($this->admin)->get(route('admin.audit-logs.index', ['action_module' => 'shipment']));
         $resModule->assertSee('shipment.updated');
         $resModule->assertDontSee('carrier.created');
@@ -130,15 +130,15 @@ class AuditLogViewerTest extends TestCase
             'auditable_id' => 1,
         ]);
 
-        // DELETE route does not exist -> 405 or 404
+        // Rute DELETE tidak tersedia -> 405 atau 404
         $responseDelete = $this->actingAs($this->admin)->delete("/admin/audit-logs/{$log->id}");
         $this->assertTrue(in_array($responseDelete->status(), [404, 405]));
 
-        // PUT/PATCH route does not exist -> 405 or 404
+        // Rute PUT/PATCH tidak tersedia -> 405 atau 404
         $responsePut = $this->actingAs($this->admin)->put("/admin/audit-logs/{$log->id}", ['action' => 'tampered']);
         $this->assertTrue(in_array($responsePut->status(), [404, 405]));
 
-        // POST route does not exist -> 405 or 404
+        // Rute POST tidak tersedia -> 405 atau 404
         $responsePost = $this->actingAs($this->admin)->post("/admin/audit-logs", ['action' => 'injected']);
         $this->assertTrue(in_array($responsePost->status(), [404, 405]));
     }

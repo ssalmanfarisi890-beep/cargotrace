@@ -66,7 +66,7 @@ class AdminDashboardChartTest extends TestCase
             'longitude' => 103.9,
         ]);
 
-        // Create delivered shipment
+        // Buat data pengiriman berstatus terkirim (delivered)
         Shipment::create([
             'tracking_number' => 'CT-CHART-001',
             'customer_id' => $this->customer->id,
@@ -84,7 +84,7 @@ class AdminDashboardChartTest extends TestCase
             'delay_severity' => DelaySeverity::NONE,
         ]);
 
-        // Create in-transit shipment
+        // Buat data pengiriman berstatus dalam perjalanan (in-transit)
         Shipment::create([
             'tracking_number' => 'CT-CHART-002',
             'customer_id' => $this->customer->id,
@@ -110,14 +110,14 @@ class AdminDashboardChartTest extends TestCase
         $response->assertSee('activityChartCanvas');
         $response->assertSee('operationalChartCanvas');
 
-        // Check view data variables
+        // Periksa variabel data yang dikirim ke view
         $response->assertViewHas('statusChart');
         $response->assertViewHas('activityChart');
         $response->assertViewHas('operationalChart');
 
         $statusChart = $response->viewData('statusChart');
-        $this->assertEquals(1, $statusChart['data'][3]); // IN_TRANSIT count = 1
-        $this->assertEquals(1, $statusChart['data'][4]); // DELIVERED count = 1
+        $this->assertEquals(1, $statusChart['data'][3]); // Jumlah status IN_TRANSIT = 1
+        $this->assertEquals(1, $statusChart['data'][4]); // Jumlah status DELIVERED = 1
 
         $operationalChart = $response->viewData('operationalChart');
         $this->assertEquals(1, $operationalChart['data'][0]); // Terkirim = 1
@@ -138,7 +138,7 @@ class AdminDashboardChartTest extends TestCase
 
     public function test_dashboard_renders_clean_empty_state_when_no_shipments_exist(): void
     {
-        // No shipments in DB
+        // Kondisi tidak ada pengiriman di database
         $this->assertEquals(0, Shipment::count());
 
         $response = $this->actingAs($this->admin)->get(route('admin.dashboard'));

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Location;
 use App\Models\Shipment;
+use App\Services\EtaService;
 use App\Services\ShipmentMapService;
 use App\Services\WeatherService;
 use Illuminate\Http\Request;
@@ -12,19 +13,22 @@ use Illuminate\View\View;
 class CustomerShipmentController extends Controller
 {
     public function __construct(
+        protected EtaService $etaService,
         protected ShipmentMapService $shipmentMapService,
         protected WeatherService $weatherService
     ) {}
 
     /**
-     * Display a specific shipment for the authenticated customer.
-     * Enforces strict data isolation via ShipmentPolicy.
-     * Uses the unified modern tabbed shipment detail view.
+     * Menampilkan pengiriman tertentu milik pelanggan yang sedang login.
+     * Menerapkan isolasi data yang ketat melalui ShipmentPolicy.
+     * Menggunakan tampilan detail kargo bertab terpadu.
      */
     public function show(Shipment $shipment): View
     {
-        // Enforce policy check: only admin, operator, or the owning customer
+        // Periksa kebijakan akses: hanya admin, operator, atau pelanggan pemilik kargo
         $this->authorize('view', $shipment);
+
+        $this->etaService->syncShipmentDelay($shipment);
 
         $shipment->load([
             'customer',
@@ -42,7 +46,7 @@ class CustomerShipmentController extends Controller
         $locations = Location::orderBy('city')->get();
         $mapData = $this->shipmentMapService->buildMapData($shipment);
 
-        // Fetch real-time weather at latest known location
+        // Ambil informasi cuaca terkini di lokasi terakhir yang diketahui
         $weatherLat = $mapData['latest_location']['latitude'] ?? null;
         $weatherLng = $mapData['latest_location']['longitude'] ?? null;
         $weatherLocationName = $mapData['latest_location']['location_name'] ?? null;

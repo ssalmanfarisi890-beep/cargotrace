@@ -7,6 +7,7 @@ use App\Http\Requests\StoreShipmentRequest;
 use App\Http\Requests\UpdateShipmentRequest;
 use App\Http\Resources\ShipmentResource;
 use App\Models\Shipment;
+use App\Services\EtaService;
 use App\Services\ShipmentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,19 +16,22 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 class ShipmentController extends Controller
 {
     public function __construct(
-        protected ShipmentService $shipmentService
+        protected ShipmentService $shipmentService,
+        protected EtaService $etaService
     ) {}
 
     /**
-     * Display a paginated listing of shipments with search, filtering, and Customer isolation.
+     * Menampilkan daftar pengiriman kargo berpaginasi dengan pencarian, filter, dan isolasi data Pelanggan.
      */
     public function index(Request $request): AnonymousResourceCollection
     {
         $this->authorize('viewAny', Shipment::class);
 
+        $this->etaService->syncOverdueShipments();
+
         $user = $request->user();
 
-        // 1. Root query with eager loads
+        // 1. Query utama dengan eager loading relasi
         $query = Shipment::with([
             'customer',
             'carrier',
@@ -36,18 +40,18 @@ class ShipmentController extends Controller
             'items',
         ]);
 
-        // 2. Strict Customer Data Isolation
+        // 2. Isolasi Data Pelanggan yang ketat
         if ($user->isCustomer()) {
             $query->where('customer_id', $user->id);
         }
 
-        // 3. Search tracking_number
+        // 3. Pencarian berdasarkan nomor resi (tracking_number)
         if ($request->filled('search')) {
             $search = trim($request->input('search'));
             $query->where('tracking_number', 'like', "%{$search}%");
         }
 
-        // 4. Multi-criteria filters
+        // 4. Filter berdasarkan berbagai kriteria
         if ($request->filled('status')) {
             $query->where('current_status', $request->input('status'));
         }
@@ -68,11 +72,11 @@ class ShipmentController extends Controller
             $query->where('is_delayed', filter_var($request->input('is_delayed'), FILTER_VALIDATE_BOOLEAN));
         }
 
-        // 5. Sorting
+        // 5. Pengurutan data (sorting)
         $sortOrder = $request->input('sort') === 'oldest' ? 'asc' : 'desc';
         $query->orderBy('created_at', $sortOrder);
 
-        // 6. Pagination
+        // 6. Pembagian halaman (pagination)
         $perPage = min(50, max(5, (int) $request->input('per_page', 10)));
         $shipments = $query->paginate($perPage);
 
@@ -80,7 +84,7 @@ class ShipmentController extends Controller
     }
 
     /**
-     * Store a newly created shipment via API (Admin & Operator only).
+     * Menyimpan pengiriman kargo baru melalui API (khusus Admin & Operator).
      */
     public function store(StoreShipmentRequest $request): JsonResponse
     {
@@ -106,11 +110,13 @@ class ShipmentController extends Controller
     }
 
     /**
-     * Display the specified shipment (governed by ShipmentPolicy view).
+     * Menampilkan detail pengiriman tertentu (diatur oleh policy pengiriman).
      */
     public function show(Shipment $shipment): ShipmentResource
     {
         $this->authorize('view', $shipment);
+
+        $this->etaService->syncShipmentDelay($shipment);
 
         $shipment->load([
             'customer',
@@ -129,7 +135,7 @@ class ShipmentController extends Controller
     }
 
     /**
-     * Update the specified shipment (Admin & Operator only; denied if DELIVERED).
+     * Memperbarui data pengiriman (khusus Admin & Operator; ditolak jika sudah DELIVERED).
      */
     public function update(UpdateShipmentRequest $request, Shipment $shipment): ShipmentResource
     {
@@ -153,7 +159,7 @@ class ShipmentController extends Controller
     }
 
     /**
-     * Delete the specified shipment (Admin & Operator only; only if CREATED).
+     * Menghapus data pengiriman (khusus Admin & Operator; hanya jika berstatus CREATED).
      */
     public function destroy(Shipment $shipment): JsonResponse
     {

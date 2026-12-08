@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="max-w-4xl mx-auto space-y-6">
-    <!-- Breadcrumb & Title -->
+    <!-- Navigasi Breadcrumb & Judul Halaman -->
     <div>
         <nav class="flex text-xs text-slate-500 mb-2">
             <a href="{{ route('admin.dashboard') }}" class="hover:text-[#0B1F3A]">Dashboard</a>
@@ -31,9 +31,9 @@
         </div>
     </div>
 
-    <!-- Info Profile Grid -->
+    <!-- Grid Informasi Profil Pengguna -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <!-- Main Info -->
+        <!-- Informasi Utama Akun -->
         <div class="md:col-span-1 bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
             <div class="flex flex-col items-center text-center pb-4 border-b border-slate-100">
                 <div class="w-16 h-16 rounded-full bg-slate-100 border-2 border-[#C59B27]/40 flex items-center justify-center font-bold text-[#0B1F3A] text-2xl mb-2">
@@ -82,9 +82,9 @@
             </div>
         </div>
 
-        <!-- Associated Data -->
+        <!-- Data Kargo Terkait Pengguna -->
         <div class="md:col-span-2 space-y-6">
-            <!-- Summary Metric -->
+            <!-- Metrik Ringkasan Pengguna -->
             <div class="grid grid-cols-2 gap-4">
                 <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
                     <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Pengiriman Dimiliki</span>
@@ -98,7 +98,7 @@
                 </div>
             </div>
 
-            <!-- Recent Shipments Table (if any) -->
+            <!-- Tabel Pengiriman Kargo Terbaru (jika ada) -->
             <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
                 <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
                     <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider">

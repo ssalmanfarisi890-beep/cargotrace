@@ -11,7 +11,7 @@ enum ShipmentStatus: string
     case DELIVERED = 'DELIVERED';
 
     /**
-     * Get an array of all values.
+     * Mendapatkan array berisi semua nilai enum.
      *
      * @return array<string>
      */
@@ -21,7 +21,7 @@ enum ShipmentStatus: string
     }
 
     /**
-     * Human-readable label.
+     * Label teks yang mudah dibaca oleh pengguna.
      */
     public function label(): string
     {
@@ -35,7 +35,7 @@ enum ShipmentStatus: string
     }
 
     /**
-     * Get valid next statuses for transition.
+     * Mendapatkan daftar status berikutnya yang valid untuk transisi status.
      *
      * @return array<ShipmentStatus>
      */
@@ -51,7 +51,7 @@ enum ShipmentStatus: string
     }
 
     /**
-     * Check if a transition to the next status is permitted.
+     * Memeriksa apakah transisi ke status berikutnya diizinkan.
      */
     public function canTransitionTo(ShipmentStatus|string $nextStatus): bool
     {

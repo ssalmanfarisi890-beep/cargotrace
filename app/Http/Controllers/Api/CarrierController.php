@@ -12,7 +12,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 class CarrierController extends Controller
 {
     /**
-     * Display a listing of carriers.
+     * Menampilkan daftar mitra ekspedisi (carrier).
      */
     public function index(): AnonymousResourceCollection
     {
@@ -22,7 +22,7 @@ class CarrierController extends Controller
     }
 
     /**
-     * Store a newly created carrier (Admin only).
+     * Menyimpan data ekspedisi baru (khusus Admin).
      */
     public function store(StoreCarrierRequest $request): JsonResponse
     {

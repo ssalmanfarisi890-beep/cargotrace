@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Menjalankan migration (membuat tabel/kolom ke database).
      */
     public function up(): void
     {
@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('item_name');
             $table->string('cargo_category');
             $table->integer('quantity');
-            $table->decimal('weight', 10, 2); // weight per total/line in kg
+            $table->decimal('weight', 10, 2); // berat per baris barang dalam satuan kilogram (kg)
             $table->timestamps();
 
             $table->index('shipment_id');
@@ -25,7 +25,7 @@ return new class extends Migration
     }
 
     /**
-     * Reverse the migrations.
+     * Membatalkan migration (menghapus tabel/kolom dari database).
      */
     public function down(): void
     {

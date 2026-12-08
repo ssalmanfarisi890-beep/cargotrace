@@ -9,7 +9,7 @@ use Illuminate\Auth\Access\Response;
 class NotificationPolicy
 {
     /**
-     * Determine whether the user can view the notification.
+     * Menentukan apakah pengguna berhak melihat notifikasi ini.
      */
     public function view(User $user, Notification $notification): bool|Response
     {
@@ -19,7 +19,7 @@ class NotificationPolicy
     }
 
     /**
-     * Determine whether the user can update the notification (e.g. mark as read).
+     * Menentukan apakah pengguna berhak memperbarui notifikasi ini (misal: menandai sudah dibaca).
      */
     public function update(User $user, Notification $notification): bool|Response
     {

@@ -3,14 +3,14 @@
 return [
     /*
     |--------------------------------------------------------------------------
-    | CargoTrace Delay Threshold Configuration
+    | Konfigurasi Ambang Batas Keterlambatan CargoTrace
     |--------------------------------------------------------------------------
     |
-    | Defines the thresholds in hours for categorizing shipment delay severity:
-    | - NONE: delay_hours <= 0
-    | - LOW: 0 < delay_hours <= low_max_hours (default: 6 hours)
-    | - MEDIUM: low_max_hours < delay_hours <= medium_max_hours (default: 24 hours)
-    | - HIGH: delay_hours > medium_max_hours
+    | Mendefinisikan ambang batas dalam jam untuk menentukan tingkat keparahan keterlambatan:
+    | - NONE: delay_hours <= 0 (Tepat Waktu)
+    | - LOW: 0 < delay_hours <= low_max_hours (Keterlambatan Ringan, bawaan: 6 jam)
+    | - MEDIUM: low_max_hours < delay_hours <= medium_max_hours (Keterlambatan Sedang, bawaan: 24 jam)
+    | - HIGH: delay_hours > medium_max_hours (Keterlambatan Tinggi)
     |
     */
     'delay_thresholds' => [
@@ -20,22 +20,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Default Transit Buffer Hours
+    | Durasi Tambahan Transit Bawaan (Default Transit Buffer Hours)
     |--------------------------------------------------------------------------
     |
-    | When a tracking checkpoint occurs past the current ETA and no manual ETA
-    | is supplied, the platform advances current ETA by this buffer duration.
+    | Ketika checkpoint pelacakan tercatat melewati ETA saat ini dan tidak ada
+    | input ETA manual baru, sistem memajukan ETA dengan durasi buffer ini.
     |
     */
     'default_transit_buffer_hours' => (int) env('CARGOTRACE_DEFAULT_TRANSIT_BUFFER_HOURS', 12),
 
     /*
     |--------------------------------------------------------------------------
-    | Weather API Configuration (Open-Meteo)
+    | Konfigurasi API Cuaca (Open-Meteo)
     |--------------------------------------------------------------------------
     |
-    | Configuration for querying weather conditions along transit lanes using
-    | the Open-Meteo API. Responses are cached to prevent repeated API calls.
+    | Konfigurasi pemantauan kondisi cuaca di rute transit menggunakan API Open-Meteo.
+    | Respons disimpan dalam cache untuk mencegah pemanggilan API berulang.
     |
     */
     'weather' => [
@@ -46,11 +46,11 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Map Basemap Configuration
+    | Konfigurasi Lapisan Peta Dasar (Basemap)
     |--------------------------------------------------------------------------
     |
-    | OpenStreetMap is the primary default zero-dependency basemap.
-    | CARTO Voyager is optionally supported when CARTO_BASEMAP_KEY is provided.
+    | OpenStreetMap adalah peta dasar utama bawaan tanpa dependensi API key.
+    | CARTO Voyager didukung opsional jika CARTO_BASEMAP_KEY disediakan.
     |
     */
     'maps' => [

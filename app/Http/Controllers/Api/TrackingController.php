@@ -17,7 +17,7 @@ class TrackingController extends Controller
     ) {}
 
     /**
-     * Display all tracking events for a shipment in chronological order.
+     * Menampilkan semua riwayat pelacakan pengiriman secara berurutan waktu (kronologis).
      */
     public function index(Shipment $shipment): AnonymousResourceCollection
     {
@@ -33,7 +33,7 @@ class TrackingController extends Controller
     }
 
     /**
-     * Record a new tracking checkpoint event on the shipment (Admin & Operator only).
+     * Mencatat titik pantau (checkpoint) pelacakan baru pada pengiriman (khusus Admin & Operator).
      */
     public function store(StoreTrackingEventRequest $request, Shipment $shipment): JsonResponse
     {

@@ -11,7 +11,7 @@ class Location extends Model
     use HasFactory;
 
     /**
-     * The attributes that are mass assignable.
+     * Atribut yang dapat diisi secara massal (mass assignable).
      *
      * @var list<string>
      */
@@ -24,7 +24,7 @@ class Location extends Model
     ];
 
     /**
-     * Get the attributes that should be cast.
+     * Mendapatkan atribut yang harus di-cast ke tipe data tertentu.
      *
      * @return array<string, string>
      */
@@ -37,7 +37,7 @@ class Location extends Model
     }
 
     /**
-     * Shipments departing from this location.
+     * Relasi: Daftar pengiriman yang berangkat dari lokasi hub ini.
      */
     public function originShipments(): HasMany
     {
@@ -45,7 +45,7 @@ class Location extends Model
     }
 
     /**
-     * Shipments arriving at this location.
+     * Relasi: Daftar pengiriman yang tiba di lokasi hub ini.
      */
     public function destinationShipments(): HasMany
     {
@@ -53,7 +53,7 @@ class Location extends Model
     }
 
     /**
-     * Tracking events recorded at this location.
+     * Relasi: Peristiwa checkpoint pelacakan yang tercatat di lokasi ini.
      */
     public function trackingEvents(): HasMany
     {

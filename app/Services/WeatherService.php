@@ -9,8 +9,8 @@ use Illuminate\Support\Facades\Log;
 class WeatherService
 {
     /**
-     * Retrieve real-time weather information for specified geographical coordinates.
-     * Results are cached to avoid repeated calls to Open-Meteo API.
+     * Mengambil informasi kondisi cuaca terkini untuk koordinat geografis tertentu.
+     * Hasil disimpan dalam cache untuk mencegah pemanggilan berulang ke API Open-Meteo.
      *
      * @param float|null $latitude
      * @param float|null $longitude
@@ -19,7 +19,7 @@ class WeatherService
      */
     public function getWeatherForCoordinates(?float $latitude, ?float $longitude, ?string $locationName = null): array
     {
-        // 1. Validate coordinates range (-90..90, -180..180)
+        // 1. Validasi rentang koordinat geografis (-90..90, -180..180)
         if (! $this->isValidCoordinate($latitude, $longitude)) {
             return [
                 'status' => 'unavailable',
@@ -33,7 +33,7 @@ class WeatherService
         $lat = (float) $latitude;
         $lng = (float) $longitude;
 
-        // 2. Cache key with 3 decimal precision (~110m radius)
+        // 2. Kunci cache dengan presisi 3 desimal (radius ~110 meter)
         $latRounded = round($lat, 3);
         $lngRounded = round($lng, 3);
         $cacheMinutes = (int) config('cargotrace.weather.cache_minutes', 30);
@@ -49,10 +49,10 @@ class WeatherService
             }
         }
 
-        // 3. Fetch from Open-Meteo API with strict exception handling
+        // 3. Ambil data dari API Open-Meteo dengan penanganan error yang aman
         $result = $this->fetchFromApi($lat, $lng, $locationName);
 
-        // 4. Store in cache only upon successful fetch
+        // 4. Simpan ke dalam cache hanya jika data cuaca berhasil diambil
         if ($result['is_available'] ?? false) {
             Cache::put($cacheKey, $result, now()->addMinutes($cacheMinutes));
         }
@@ -61,7 +61,7 @@ class WeatherService
     }
 
     /**
-     * Fetch current weather data from Open-Meteo REST API.
+     * Mengambil data cuaca saat ini dari REST API Open-Meteo.
      *
      * @param float $latitude
      * @param float $longitude
@@ -155,7 +155,7 @@ class WeatherService
     }
 
     /**
-     * Map WMO Weather Interpretation Codes to human-readable condition descriptions and adverse flags.
+     * Memetakan Kode Cuaca WMO ke deskripsi kondisi yang mudah dipahami dan penanda cuaca buruk.
      *
      * @param int $code
      * @return array{condition: string, icon: string, is_adverse: bool}
@@ -186,7 +186,7 @@ class WeatherService
     }
 
     /**
-     * Validate whether coordinate numbers fall within standard spherical GPS boundaries.
+     * Memvalidasi apakah nilai koordinat berada dalam batas bola bumi standar GPS.
      */
     public function isValidCoordinate(mixed $latitude, mixed $longitude): bool
     {

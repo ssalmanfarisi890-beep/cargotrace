@@ -10,7 +10,7 @@ enum ExceptionType: string
     case DOCUMENTATION_ISSUE = 'DOCUMENTATION_ISSUE';
 
     /**
-     * Get an array of all values.
+     * Mendapatkan array berisi semua nilai enum.
      *
      * @return array<string>
      */
@@ -20,7 +20,7 @@ enum ExceptionType: string
     }
 
     /**
-     * Human-readable label.
+     * Label teks yang mudah dibaca oleh pengguna.
      */
     public function label(): string
     {

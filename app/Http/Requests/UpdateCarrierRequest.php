@@ -8,7 +8,7 @@ use Illuminate\Validation\Rule;
 class UpdateCarrierRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * Menentukan apakah pengguna memiliki otorisasi untuk membuat permintaan ini.
      */
     public function authorize(): bool
     {
@@ -16,7 +16,7 @@ class UpdateCarrierRequest extends FormRequest
     }
 
     /**
-     * Prepare data for validation.
+     * Mempersiapkan dan menormalkan data sebelum proses validasi.
      */
     protected function prepareForValidation(): void
     {
@@ -29,7 +29,7 @@ class UpdateCarrierRequest extends FormRequest
     }
 
     /**
-     * Get the validation rules that apply to the request.
+     * Mendapatkan aturan validasi yang berlaku untuk permintaan ini.
      *
      * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
@@ -54,7 +54,7 @@ class UpdateCarrierRequest extends FormRequest
     }
 
     /**
-     * Custom validation messages.
+     * Pesan kesalahan kustom untuk validasi input.
      *
      * @return array<string, string>
      */

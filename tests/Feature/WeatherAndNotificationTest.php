@@ -67,7 +67,7 @@ class WeatherAndNotificationTest extends TestCase
 
         $weatherService = app(WeatherService::class);
 
-        // First call: calls external API
+        // Panggilan pertama: memanggil API eksternal
         $data1 = $weatherService->getWeatherForCoordinates(-6.2088, 106.8456, 'Jakarta Port');
 
         $this->assertEquals('success', $data1['status']);
@@ -82,7 +82,7 @@ class WeatherAndNotificationTest extends TestCase
         $this->assertNull($data1['adverse_warning']);
         $this->assertStringContainsString('Open-Meteo.com', $data1['attribution']);
 
-        // Second call: served from cache without sending new HTTP request
+        // Panggilan kedua: disajikan dari cache tanpa request HTTP baru
         $data2 = $weatherService->getWeatherForCoordinates(-6.2088, 106.8456, 'Jakarta Port');
         $this->assertEquals($data1['temperature'], $data2['temperature']);
 
@@ -107,7 +107,7 @@ class WeatherAndNotificationTest extends TestCase
         $this->assertFalse($data['is_available']);
         $this->assertStringContainsString('offline atau mengalami timeout', $data['message']);
 
-        // Web view request must return HTTP 200 with fallback message rendered cleanly
+        // Permintaan web harus mengembalikan HTTP 200 dengan pesan fallback tampil rapi
         $admin = User::where('role', UserRole::ADMIN)->first();
         $shipment = Shipment::first();
 
@@ -128,17 +128,17 @@ class WeatherAndNotificationTest extends TestCase
 
         $weatherService = app(WeatherService::class);
 
-        // Null coordinates
+        // Koordinat bernilai null (kosong)
         $resNull = $weatherService->getWeatherForCoordinates(null, null, 'Unmapped Hub');
         $this->assertEquals('unavailable', $resNull['status']);
         $this->assertFalse($resNull['is_available']);
 
-        // Out of bounds coordinates (lat > 90, lng > 180)
+        // Koordinat di luar batas (lat > 90, lng > 180)
         $resOutOfBounds = $weatherService->getWeatherForCoordinates(120.0, 250.0, 'Invalid GPS');
         $this->assertEquals('unavailable', $resOutOfBounds['status']);
         $this->assertFalse($resOutOfBounds['is_available']);
 
-        // Verify that Http::fake recorded 0 requests
+        // Pastikan bahwa Http::fake mencatat 0 permintaan request
         Http::assertNothingSent();
     }
 
@@ -153,7 +153,7 @@ class WeatherAndNotificationTest extends TestCase
         $origin = Location::where('city', 'Jakarta')->first();
         $dest = Location::where('city', 'Surabaya')->first();
 
-        // Create a shipment in CREATED status
+        // Buat kargo dengan status CREATED
         $shipment = Shipment::create([
             'tracking_number' => 'CT-2026-NOTIF-STATUS',
             'customer_id' => $customer->id,
@@ -173,7 +173,7 @@ class WeatherAndNotificationTest extends TestCase
 
         $trackingService = app(TrackingService::class);
 
-        // Transition CREATED -> BOOKED
+        // Transisi status CREATED -> BOOKED
         $trackingService->addEvent($shipment, [
             'status' => ShipmentStatus::BOOKED,
             'location_id' => $origin->id,
@@ -199,7 +199,7 @@ class WeatherAndNotificationTest extends TestCase
 
         $exceptionService = app(ExceptionService::class);
 
-        // 1. Log an exception
+        // 1. Catat sebuah kendala kargo
         $exception = $exceptionService->createException($shipment, [
             'exception_type' => ExceptionType::WEATHER_DELAY,
             'severity' => DelaySeverity::HIGH,
@@ -212,7 +212,7 @@ class WeatherAndNotificationTest extends TestCase
             'title' => "Cargo Exception Logged: {$shipment->tracking_number}",
         ]);
 
-        // 2. Resolve the exception
+        // 2. Selesaikan penanganan kendala kargo
         $exceptionService->updateStatus($exception, ExceptionStatus::INVESTIGATING, 'Contacting alternative port.', $operator);
         $exceptionService->updateStatus($exception, ExceptionStatus::RESOLVED, 'Clear passage secured.', $operator);
 
@@ -255,7 +255,7 @@ class WeatherAndNotificationTest extends TestCase
 
         $etaService = app(EtaService::class);
 
-        // Update ETA to 10 hours past expected arrival (causes MEDIUM delay)
+        // Perbarui ETA menjadi 10 jam melewati jadwal (memicu keterlambatan MEDIUM)
         $newEta = $expArr->copy()->addHours(10);
         $etaService->updateEta($shipment, $newEta, 'Vessel mechanical inspection', $operator);
 
@@ -294,13 +294,13 @@ class WeatherAndNotificationTest extends TestCase
             'is_read' => false,
         ]);
 
-        // Customer 1 viewing notifications
+        // Pelanggan 1 melihat daftar notifikasinya
         $response = $this->actingAs($customer1)->get(route('notifications.index'));
         $response->assertStatus(200);
         $response->assertSee('Secret Customer 1 Alert');
         $response->assertDontSee('Confidential Customer 2 Alert');
 
-        // Customer 1 attempting to mark Customer 2's notification as read -> 403 Forbidden
+        // Pelanggan 1 mencoba menandai notifikasi Pelanggan 2 sebagai dibaca -> 403 Terlarang
         $patchResponse = $this->actingAs($customer1)->patch(route('notifications.read', $notif2));
         $patchResponse->assertStatus(403);
     }
@@ -328,14 +328,14 @@ class WeatherAndNotificationTest extends TestCase
             'is_read' => false,
         ]);
 
-        // 1. Mark single notification as read
+        // 1. Tandai satu notifikasi sebagai telah dibaca
         $resSingle = $this->actingAs($customer)->patch(route('notifications.read', $notifA));
         $resSingle->assertRedirect();
 
         $this->assertTrue($notifA->fresh()->is_read);
         $this->assertFalse($notifB->fresh()->is_read);
 
-        // 2. Mark all as read
+        // 2. Tandai semua notifikasi sebagai telah dibaca
         $resAll = $this->actingAs($customer)->patch(route('notifications.read-all'));
         $resAll->assertRedirect();
 
@@ -351,11 +351,11 @@ class WeatherAndNotificationTest extends TestCase
         $customer = User::where('email', 'customer1@majujaya.com')->firstOrFail();
         $notifService = app(NotificationService::class);
 
-        // First call: creates notification
+        // Panggilan pertama: membuat notifikasi baru
         $first = $notifService->notify($customer->id, 'Urgent Shipment Delay', 'Delay notice body.', 1);
         $this->assertNotNull($first);
 
-        // Second call with identical payload within 5 minutes: returns null (deduplicated)
+        // Panggilan kedua dengan payload identik dalam 5 menit: mengembalikan null (pencegahan duplikasi)
         $second = $notifService->notify($customer->id, 'Urgent Shipment Delay', 'Delay notice body.', 1);
         $this->assertNull($second);
 

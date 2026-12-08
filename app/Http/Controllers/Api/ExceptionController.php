@@ -20,7 +20,7 @@ class ExceptionController extends Controller
     ) {}
 
     /**
-     * List all exceptions recorded on a shipment (viewable by authorized users).
+     * Menampilkan semua kendala kargo pada pengiriman (dapat dilihat oleh pengguna berwenang).
      */
     public function index(Shipment $shipment): AnonymousResourceCollection
     {
@@ -35,7 +35,7 @@ class ExceptionController extends Controller
     }
 
     /**
-     * Report / log a new exception for a shipment (Admin & Operator only).
+     * Mencatat kendala kargo baru untuk pengiriman (khusus Admin & Operator).
      */
     public function store(StoreShipmentExceptionRequest $request, Shipment $shipment): JsonResponse
     {
@@ -55,7 +55,7 @@ class ExceptionController extends Controller
     }
 
     /**
-     * Advance exception lifecycle status (Admin & Operator only).
+     * Memperbarui status siklus penanganan kendala kargo (khusus Admin & Operator).
      */
     public function update(UpdateShipmentExceptionRequest $request, ShipmentException $exception): ShipmentExceptionResource
     {

@@ -16,7 +16,7 @@ class LocationController extends Controller
     ) {}
 
     /**
-     * Display a listing of locations.
+     * Menampilkan daftar lokasi dan pelabuhan/hub.
      */
     public function index(): View
     {
@@ -33,7 +33,7 @@ class LocationController extends Controller
     }
 
     /**
-     * Show the form for creating a new location.
+     * Menampilkan formulir pembuatan lokasi/hub baru.
      */
     public function create(): View
     {
@@ -41,7 +41,7 @@ class LocationController extends Controller
     }
 
     /**
-     * Store a newly created location in storage.
+     * Menyimpan data lokasi/hub baru ke database.
      */
     public function store(StoreLocationRequest $request): RedirectResponse
     {
@@ -59,7 +59,7 @@ class LocationController extends Controller
     }
 
     /**
-     * Show the form for editing the specified location.
+     * Menampilkan formulir pengeditan lokasi/hub.
      */
     public function edit(Location $location): View
     {
@@ -69,7 +69,7 @@ class LocationController extends Controller
     }
 
     /**
-     * Update the specified location in storage.
+     * Memperbarui data lokasi/hub di database.
      */
     public function update(UpdateLocationRequest $request, Location $location): RedirectResponse
     {
@@ -91,7 +91,7 @@ class LocationController extends Controller
     }
 
     /**
-     * Remove the specified location from storage (Safe Delete).
+     * Menghapus lokasi/hub dari database (Penghapusan Aman / Safe Delete).
      */
     public function destroy(Location $location): RedirectResponse
     {
@@ -99,7 +99,7 @@ class LocationController extends Controller
         $usedInDestination = $location->destinationShipments()->exists();
         $usedInTracking = $location->trackingEvents()->exists();
 
-        // Safe Delete: reject if used in shipments (origin/destination) or tracking_events
+        // Safe Delete: tolak jika lokasi digunakan pada pengiriman (asal/tujuan) atau tracking_events
         if ($usedInOrigin || $usedInDestination || $usedInTracking) {
             $reasons = [];
             if ($usedInOrigin) {

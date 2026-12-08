@@ -40,7 +40,7 @@
 
     <style>
         body { font-family: 'Inter', sans-serif; }
-        /* Custom scrollbar for sidebar */
+        /* Scrollbar kustom untuk bilah sisi (sidebar) */
         .custom-scrollbar::-webkit-scrollbar { width: 4px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: #0B1F3A; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #1E3A5F; border-radius: 4px; }
@@ -51,12 +51,12 @@
 <body class="bg-[#F8FAFC] text-[#0F172A] min-h-screen antialiased flex flex-col">
 
 @auth
-    <!-- Mobile Backdrop Overlay -->
+    <!-- Lapisan Latar Belakang Gelap (Backdrop) Seluler -->
     <div id="mobile-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden transition-opacity md:hidden"></div>
 
-    <!-- Mobile Navigation Drawer -->
+    <!-- Laci Menu Navigasi Seluler -->
     <aside id="mobile-drawer" class="fixed inset-y-0 left-0 z-50 w-72 bg-[#0B1F3A] text-white transform -translate-x-full transition-transform duration-300 ease-in-out md:hidden flex flex-col shadow-2xl">
-        <!-- Drawer Header -->
+        <!-- Header Laci Navigasi -->
         <div class="h-16 px-5 flex items-center justify-between border-b border-[#1E3A5F]">
             <a href="{{ url('/') }}" class="flex items-center space-x-3">
                 <span class="w-9 h-9 rounded-lg bg-[#122B4D] border border-[#C59B27] text-[#C59B27] font-bold text-sm flex items-center justify-center shadow-sm">CT</span>
@@ -72,7 +72,7 @@
             </button>
         </div>
 
-        <!-- Drawer Navigation Items -->
+        <!-- Item Menu Navigasi Seluler -->
         <div class="flex-1 overflow-y-auto custom-scrollbar py-4 px-3 space-y-6">
             <!-- Nav Section: Menu Utama -->
             <div>
@@ -178,7 +178,7 @@
             @endif
         </div>
 
-        <!-- Drawer Footer: User Profile -->
+        <!-- Footer Laci: Profil Pengguna -->
         <div class="p-4 border-t border-[#1E3A5F] bg-[#08172C]">
             <div class="flex items-center justify-between">
                 <div class="flex items-center space-x-2.5 min-w-0">
@@ -203,9 +203,9 @@
     </aside>
 
     <div class="flex min-h-screen">
-        <!-- Desktop Left Sidebar -->
+        <!-- Bilah Sisi Kiri Desktop (Sidebar) -->
         <aside id="desktop-sidebar" class="hidden md:flex flex-col w-64 bg-[#0B1F3A] text-white border-r border-[#1E3A5F] shrink-0 sticky top-0 h-screen transition-all duration-300 ease-in-out custom-scrollbar overflow-y-auto">
-            <!-- Brand / Logo Area -->
+            <!-- Area Logo & Identitas Sistem -->
             <div class="h-16 px-5 flex items-center justify-between border-b border-[#1E3A5F]">
                 <a href="{{ url('/') }}" class="flex items-center space-x-3 group">
                     <span class="w-9 h-9 rounded-lg bg-[#122B4D] border border-[#C59B27] text-[#C59B27] font-bold text-sm flex items-center justify-center shadow-sm group-hover:scale-105 transition">CT</span>
@@ -216,7 +216,7 @@
                 </a>
             </div>
 
-            <!-- Navigation Links -->
+            <!-- Tautan Menu Navigasi -->
             <div class="flex-1 py-4 px-3 space-y-6">
                 <!-- Nav Section: Menu Utama -->
                 <div>
@@ -322,7 +322,7 @@
                 @endif
             </div>
 
-            <!-- Desktop Sidebar Footer -->
+            <!-- Footer Bilah Sisi Desktop -->
             <div class="p-3.5 border-t border-[#1E3A5F] bg-[#08172C]">
                 <div class="flex items-center space-x-2.5 min-w-0">
                     <div class="w-8 h-8 rounded-full bg-[#122B4D] border border-[#C59B27] text-white text-xs font-bold flex items-center justify-center shrink-0">
@@ -344,27 +344,27 @@
             </div>
         </aside>
 
-        <!-- Main Content Area -->
+        <!-- Area Konten Utama -->
         <div class="flex-1 flex flex-col min-w-0">
-            <!-- Header Bar -->
+            <!-- Bilah Header Atas -->
             <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs h-16 flex items-center justify-between px-4 sm:px-6 lg:px-8">
-                <!-- Left: Toggles & Title -->
+                <!-- Kiri: Tombol Pengalih & Judul -->
                 <div class="flex items-center space-x-3">
-                    <!-- Mobile Hamburger Button -->
+                    <!-- Tombol Menu Hamburger Seluler -->
                     <button type="button" id="mobile-drawer-open" class="md:hidden p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition focus:outline-none" title="Buka Menu">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
                         </svg>
                     </button>
 
-                    <!-- Desktop Sidebar Collapse Toggle -->
+                    <!-- Tombol Perkecil/Perluas Sidebar Desktop -->
                     <button type="button" id="desktop-sidebar-toggle" class="hidden md:inline-flex p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition focus:outline-none" title="Ciutkan / Lebarkan Sidebar">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16"/>
                         </svg>
                     </button>
 
-                    <!-- Page Breadcrumb / Title -->
+                    <!-- Breadcrumb & Judul Halaman -->
                     <div class="hidden sm:flex items-center space-x-2 text-xs">
                         <span class="font-bold text-[#0B1F3A]">CargoTrace</span>
                         <span class="text-slate-300">/</span>
@@ -372,7 +372,7 @@
                     </div>
                 </div>
 
-                <!-- Middle: Quick Tracking Search -->
+                <!-- Tengah: Pencarian Cepat Resi Kargo -->
                 <div class="hidden lg:flex items-center flex-1 max-w-sm mx-4">
                     <form action="{{ route('track') }}" method="GET" class="w-full">
                         <div class="relative">
@@ -389,9 +389,9 @@
                     </form>
                 </div>
 
-                <!-- Right: Notifications, Profile, Logout -->
+                <!-- Kanan: Notifikasi, Profil, dan Tombol Keluar -->
                 <div class="flex items-center space-x-3">
-                    <!-- Notification Bell Icon -->
+                    <!-- Ikon Lonceng Notifikasi -->
                     @php
                         $navbarUnreadCount = \App\Models\Notification::where('user_id', Auth::id())
                             ->where('is_read', false)
@@ -410,7 +410,7 @@
                         @endif
                     </a>
 
-                    <!-- Profile & Role Badge -->
+                    <!-- Profil & Lencana Peran Pengguna -->
                     <div class="hidden sm:flex items-center space-x-2.5 border-l border-slate-200 pl-3">
                         <div class="text-right">
                             <p class="text-xs font-bold text-slate-900 leading-tight">{{ Auth::user()->name }}</p>
@@ -435,7 +435,7 @@
                         </span>
                     </div>
 
-                    <!-- Logout Button -->
+                    <!-- Tombol Keluar (Logout) -->
                     <form action="{{ route('logout') }}" method="POST" class="inline">
                         @csrf
                         <button type="submit"
@@ -446,7 +446,7 @@
                 </div>
             </header>
 
-            <!-- Flash Alert Messages -->
+            <!-- Notifikasi Pesan Flash (Alert) -->
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full mt-4">
                 @if(session('success'))
                     <div class="mb-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm flex items-center justify-between shadow-xs">
@@ -485,12 +485,12 @@
                 @endif
             </div>
 
-            <!-- Page Main Content -->
+            <!-- Konten Utama Halaman -->
             <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
                 @yield('content')
             </main>
 
-            <!-- Official Platform Footer -->
+            <!-- Footer Resmi Platform -->
             <footer class="bg-white border-t border-slate-200 py-4 px-4 sm:px-6 lg:px-8 mt-auto">
                 <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-2">
                     <p>&copy; {{ date('Y') }} CargoTrace — Sistem Visibilitas &amp; Pelacakan Pengiriman Global. Seluruh hak cipta dilindungi.</p>
@@ -500,9 +500,9 @@
         </div>
     </div>
 @else
-    <!-- Guest Layout (Login & Register) -->
+    <!-- Tata Letak Tamu (Login & Register) -->
     <div class="min-h-screen bg-[#F8FAFC] flex flex-col justify-between">
-        <!-- Top Guest Navbar -->
+        <!-- Bilah Navigasi Atas Tamu -->
         <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-2xs">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex justify-between h-16 items-center">
@@ -531,7 +531,7 @@
             </div>
         </header>
 
-        <!-- Flash Messages for Guest -->
+        <!-- Pesan Flash untuk Pengguna Tamu -->
         <div class="max-w-4xl mx-auto px-4 sm:px-6 w-full mt-4">
             @if(session('success'))
                 <div class="mb-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm flex items-center justify-between shadow-xs">
@@ -570,22 +570,22 @@
             @endif
         </div>
 
-        <!-- Main Guest Content Area -->
+        <!-- Area Konten Utama Tamu -->
         <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex items-center justify-center">
             @yield('content')
         </main>
 
-        <!-- Official Platform Footer for Guest -->
+        <!-- Footer Resmi Platform untuk Tamu -->
         <footer class="bg-white border-t border-slate-200 py-4 px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500">
             <p>&copy; {{ date('Y') }} CargoTrace — Sistem Visibilitas &amp; Pelacakan Pengiriman Global. Seluruh hak cipta dilindungi.</p>
         </footer>
     </div>
 @endauth
 
-<!-- Client-side Interactive Scripts (Collapsible Desktop Sidebar & Mobile Drawer) -->
+<!-- Skrip Interaktif Sisi Klien (Sidebar Kolaps Desktop & Laci Seluler) -->
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        // Mobile Drawer Elements
+        // Elemen Laci Navigasi Seluler
         const mobileDrawer = document.getElementById('mobile-drawer');
         const mobileBackdrop = document.getElementById('mobile-backdrop');
         const openDrawerBtn = document.getElementById('mobile-drawer-open');
@@ -615,12 +615,12 @@
         if (closeDrawerBtn) closeDrawerBtn.addEventListener('click', closeDrawer);
         if (mobileBackdrop) mobileBackdrop.addEventListener('click', closeDrawer);
 
-        // Close drawer on Escape key
+        // Tutup laci navigasi saat tombol Escape ditekan
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') closeDrawer();
         });
 
-        // Desktop Collapsible Sidebar
+        // Pengaturan Kolaps/Perluas Sidebar Desktop
         const desktopSidebar = document.getElementById('desktop-sidebar');
         const desktopToggleBtn = document.getElementById('desktop-sidebar-toggle');
         const labelTexts = document.querySelectorAll('.sidebar-label-text');

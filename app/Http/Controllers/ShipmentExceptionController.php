@@ -21,8 +21,8 @@ class ShipmentExceptionController extends Controller
     ) {}
 
     /**
-     * Display a listing of all cargo exceptions.
-     * Restricted to Administrators and Logistics Operators.
+     * Menampilkan daftar semua kendala dan insiden kargo.
+     * Dibatasi hanya untuk Administrator dan Operator Logistik.
      */
     public function index(Request $request): View
     {
@@ -37,7 +37,7 @@ class ShipmentExceptionController extends Controller
             'resolver',
         ]);
 
-        // Search by tracking number
+        // Pencarian berdasarkan nomor resi pengiriman
         if ($request->filled('search')) {
             $search = trim($request->input('search'));
             $query->whereHas('shipment', function ($q) use ($search) {
@@ -45,22 +45,22 @@ class ShipmentExceptionController extends Controller
             });
         }
 
-        // Filter by exception type
+        // Filter berdasarkan jenis kendala
         if ($request->filled('exception_type')) {
             $query->where('exception_type', $request->input('exception_type'));
         }
 
-        // Filter by status
+        // Filter berdasarkan status penanganan
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));
         }
 
-        // Filter by severity
+        // Filter berdasarkan tingkat keparahan
         if ($request->filled('severity')) {
             $query->where('severity', $request->input('severity'));
         }
 
-        // Sorting
+        // Pengurutan data
         if ($request->input('sort') === 'oldest') {
             $query->orderBy('created_at', 'asc');
         } else {
@@ -82,8 +82,8 @@ class ShipmentExceptionController extends Controller
     }
 
     /**
-     * Display the specified cargo exception file.
-     * Authorized for Admin/Operator, or the customer who owns the affected shipment.
+     * Menampilkan berkas kendala kargo yang dipilih.
+     * Diotorisasi untuk Admin/Operator, atau pelanggan pemilik kargo terkait.
      */
     public function show(ShipmentException $exception): View
     {
@@ -102,8 +102,8 @@ class ShipmentExceptionController extends Controller
     }
 
     /**
-     * Log a new cargo exception on a shipment.
-     * Restricted to Administrators and Logistics Operators.
+     * Mencatat kendala kargo baru pada suatu pengiriman.
+     * Dibatasi untuk Administrator dan Operator Logistik.
      */
     public function store(StoreShipmentExceptionRequest $request, Shipment $shipment): RedirectResponse
     {
@@ -120,8 +120,8 @@ class ShipmentExceptionController extends Controller
     }
 
     /**
-     * Update the status and append notes to an existing cargo exception.
-     * Restricted to Administrators and Logistics Operators, rejected if already RESOLVED.
+     * Memperbarui status dan menambahkan catatan pada kendala kargo.
+     * Dibatasi untuk Administrator dan Operator, ditolak jika sudah berstatus RESOLVED.
      */
     public function update(UpdateShipmentExceptionRequest $request, ShipmentException $exception): RedirectResponse
     {

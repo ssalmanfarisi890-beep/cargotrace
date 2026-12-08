@@ -10,7 +10,7 @@ use Illuminate\Auth\Access\Response;
 class ShipmentPolicy
 {
     /**
-     * Determine whether the user can view any shipments.
+     * Menentukan apakah pengguna berhak melihat direktori pengiriman kargo.
      */
     public function viewAny(User $user): bool
     {
@@ -18,16 +18,16 @@ class ShipmentPolicy
     }
 
     /**
-     * Determine whether the user can view the shipment.
+     * Menentukan apakah pengguna berhak melihat rincian pengiriman kargo.
      */
     public function view(User $user, Shipment $shipment): bool|Response
     {
-        // Admin and Logistics Operators can view all shipments
+        // Admin dan Operator Logistik dapat melihat seluruh pengiriman
         if ($user->isAdmin() || $user->isOperator()) {
             return true;
         }
 
-        // Customers can only view shipments they own
+        // Pelanggan (Customer) hanya dapat melihat pengiriman miliknya sendiri
         if ($user->isCustomer() && (int) $shipment->customer_id === (int) $user->id) {
             return true;
         }
@@ -36,7 +36,7 @@ class ShipmentPolicy
     }
 
     /**
-     * Determine whether the user can create shipments.
+     * Menentukan apakah pengguna berhak membuat pengiriman kargo baru.
      */
     public function create(User $user): bool|Response
     {
@@ -48,7 +48,7 @@ class ShipmentPolicy
     }
 
     /**
-     * Determine whether the user can update the shipment.
+     * Menentukan apakah pengguna berhak memperbarui data pengiriman kargo.
      */
     public function update(User $user, Shipment $shipment): bool|Response
     {
@@ -56,7 +56,7 @@ class ShipmentPolicy
             return Response::deny('Only administrators and logistics operators can edit shipments.');
         }
 
-        // Disallow updating if already delivered
+        // Tolak pembaruan jika status kargo sudah terkirim (DELIVERED)
         if ($shipment->current_status === ShipmentStatus::DELIVERED) {
             return Response::deny('Delivered shipments are final and cannot be modified.');
         }
@@ -65,7 +65,7 @@ class ShipmentPolicy
     }
 
     /**
-     * Determine whether the user can delete the shipment.
+     * Menentukan apakah pengguna berhak menghapus data pengiriman kargo.
      */
     public function delete(User $user, Shipment $shipment): bool|Response
     {
@@ -73,7 +73,7 @@ class ShipmentPolicy
             return Response::deny('Only administrators and logistics operators can delete shipments.');
         }
 
-        // Only allow deleting shipments that are still in CREATED status
+        // Hanya izinkan penghapusan untuk pengiriman yang masih berstatus CREATED
         if ($shipment->current_status !== ShipmentStatus::CREATED) {
             return Response::deny('Only shipments in CREATED status can be deleted.');
         }
@@ -82,9 +82,9 @@ class ShipmentPolicy
     }
 
     /**
-     * Determine whether the user can record a tracking event for the shipment.
-     * Allowed only for ADMIN and OPERATOR, and only if shipment is not DELIVERED.
-     * Customers are strictly denied (403).
+     * Menentukan apakah pengguna berhak mencatat checkpoint pelacakan baru.
+     * Hanya diizinkan untuk ADMIN dan OPERATOR, dan hanya jika kargo belum DELIVERED.
+     * Akses Pelanggan (Customer) ditolak secara ketat (403).
      */
     public function addTrackingEvent(User $user, Shipment $shipment): bool|Response
     {
@@ -100,8 +100,8 @@ class ShipmentPolicy
     }
 
     /**
-     * Determine whether the user can manage or correct tracking event records.
-     * Allowed only for ADMIN to adjust event descriptions without modifying history.
+     * Menentukan apakah pengguna berhak mengoreksi catatan checkpoint pelacakan.
+     * Hanya diizinkan bagi ADMIN untuk menyesuaikan deskripsi tanpa mengubah riwayat audit.
      */
     public function manageTrackingEvent(User $user): bool|Response
     {
@@ -113,9 +113,9 @@ class ShipmentPolicy
     }
 
     /**
-     * Determine whether the user can update the shipment's estimated arrival (ETA).
-     * Permitted only for ADMIN and OPERATOR, and only if shipment is not DELIVERED.
-     * Customers are strictly denied (403).
+     * Menentukan apakah pengguna berhak memperbarui estimasi waktu tiba (ETA) pengiriman kargo.
+     * Hanya diizinkan bagi ADMIN dan OPERATOR, dan hanya jika kargo belum DELIVERED.
+     * Akses Pelanggan (Customer) ditolak secara ketat (403).
      */
     public function updateEta(User $user, Shipment $shipment): bool|Response
     {

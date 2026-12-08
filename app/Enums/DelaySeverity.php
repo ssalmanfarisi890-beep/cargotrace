@@ -10,7 +10,7 @@ enum DelaySeverity: string
     case HIGH = 'HIGH';
 
     /**
-     * Get an array of all values.
+     * Mendapatkan array berisi semua nilai enum.
      *
      * @return array<string>
      */
@@ -20,7 +20,7 @@ enum DelaySeverity: string
     }
 
     /**
-     * Determine severity category based on delay hours and application configuration.
+     * Menentukan kategori tingkat keparahan berdasarkan jam keterlambatan dan konfigurasi aplikasi.
      */
     public static function fromDelayHours(int $hours): self
     {
@@ -43,7 +43,7 @@ enum DelaySeverity: string
     }
 
     /**
-     * Human-readable label.
+     * Label teks yang mudah dibaca oleh pengguna.
      */
     public function label(): string
     {

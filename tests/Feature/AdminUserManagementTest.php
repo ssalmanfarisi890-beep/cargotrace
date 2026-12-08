@@ -56,12 +56,12 @@ class AdminUserManagementTest extends TestCase
 
     public function test_non_admins_cannot_access_user_management(): void
     {
-        // Operator denied (403)
+        // Akses Operator ditolak (403)
         $this->actingAs($this->operator)
             ->get(route('admin.users.index'))
             ->assertStatus(403);
 
-        // Customer denied (403)
+        // Akses Customer ditolak (403)
         $this->actingAs($this->customer)
             ->get(route('admin.users.index'))
             ->assertStatus(403);
@@ -99,7 +99,7 @@ class AdminUserManagementTest extends TestCase
         $createdUser = User::where('email', 'newstaff@cargotrace.com')->first();
         $this->assertTrue(Hash::check('password123', $createdUser->password));
 
-        // Audit log recorded
+        // Log audit tercatat
         $this->assertDatabaseHas('audit_logs', [
             'action' => 'user.created',
             'auditable_type' => User::class,
@@ -112,7 +112,7 @@ class AdminUserManagementTest extends TestCase
     {
         $response = $this->actingAs($this->admin)->post(route('admin.users.store'), [
             'name' => '',
-            'email' => 'admin@test.com', // existing email
+            'email' => 'admin@test.com', // Menggunakan email yang sudah terdaftar
             'password' => 'short',
             'password_confirmation' => 'mismatch',
             'role' => 'INVALID_ROLE',
@@ -165,7 +165,7 @@ class AdminUserManagementTest extends TestCase
         $this->assertEquals(UserRole::OPERATOR, $targetUser->role);
         $this->assertTrue(Hash::check('newpassword123', $targetUser->password));
 
-        // Audit log recorded
+        // Log audit tercatat
         $this->assertDatabaseHas('audit_logs', [
             'action' => 'user.role_updated',
             'auditable_id' => $targetUser->id,
@@ -175,13 +175,13 @@ class AdminUserManagementTest extends TestCase
 
     public function test_admin_cannot_demote_last_admin_in_system(): void
     {
-        // $this->admin is the only admin
+        // $this->admin adalah satu-satunya admin di sistem
         $this->assertEquals(1, User::where('role', UserRole::ADMIN)->count());
 
         $response = $this->actingAs($this->admin)->put(route('admin.users.update', $this->admin), [
             'name' => 'System Admin',
             'email' => 'admin@test.com',
-            'role' => UserRole::CUSTOMER->value, // demotion attempt
+            'role' => UserRole::CUSTOMER->value, // Percobaan penurunan peran admin
         ]);
 
         $response->assertSessionHas('error');
@@ -201,11 +201,11 @@ class AdminUserManagementTest extends TestCase
     {
         $secondAdmin = User::factory()->create(['role' => UserRole::ADMIN]);
 
-        // Deleting second admin is allowed
+        // Penghapusan admin kedua diperbolehkan
         $this->actingAs($this->admin)->delete(route('admin.users.destroy', $secondAdmin));
         $this->assertDatabaseMissing('users', ['id' => $secondAdmin->id]);
 
-        // Attempting to delete $this->admin (now the last admin) is blocked
+        // Upaya menghapus $this->admin (admin terakhir) dicegah
         $response = $this->actingAs($this->admin)->delete(route('admin.users.destroy', $this->admin));
         $response->assertSessionHas('error');
     }
@@ -266,7 +266,7 @@ class AdminUserManagementTest extends TestCase
         $response->assertSessionHas('success');
         $this->assertDatabaseMissing('users', ['id' => $userToDelete->id]);
 
-        // Audit log recorded
+        // Log audit tercatat
         $this->assertDatabaseHas('audit_logs', [
             'action' => 'user.deleted',
             'auditable_id' => $userToDelete->id,
@@ -276,12 +276,12 @@ class AdminUserManagementTest extends TestCase
 
     public function test_user_management_search_and_role_filter(): void
     {
-        // Search by name
+        // Pencarian berdasarkan nama
         $res = $this->actingAs($this->admin)->get(route('admin.users.index', ['search' => 'Budi Handoko']));
         $res->assertSee('Budi Handoko');
         $res->assertDontSee('Client A');
 
-        // Filter by role
+        // Filter berdasarkan peran (role)
         $resRole = $this->actingAs($this->admin)->get(route('admin.users.index', ['role' => 'CUSTOMER']));
         $resRole->assertSee('Client A');
         $resRole->assertDontSee('Budi Handoko');

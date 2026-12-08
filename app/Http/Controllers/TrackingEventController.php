@@ -18,8 +18,8 @@ class TrackingEventController extends Controller
     ) {}
 
     /**
-     * Store a newly created tracking event on a shipment.
-     * Accessible by ADMIN and OPERATOR via route middleware and policy check.
+     * Menyimpan riwayat titik pantau (tracking event) baru pada kargo.
+     * Dapat diakses oleh ADMIN dan OPERATOR melalui middleware dan pengecekan policy.
      */
     public function store(StoreTrackingEventRequest $request, Shipment $shipment): RedirectResponse
     {
@@ -36,8 +36,8 @@ class TrackingEventController extends Controller
     }
 
     /**
-     * Update the description of a specific tracking event.
-     * Restricted strictly to ADMIN to correct logs without tampering with timeline or status.
+     * Memperbarui deskripsi pada titik pantau pelacakan tertentu.
+     * Dibatasi ketat hanya untuk ADMIN untuk koreksi log tanpa mengubah kronologi atau status.
      */
     public function update(UpdateTrackingEventDescriptionRequest $request, TrackingEvent $trackingEvent): RedirectResponse
     {
@@ -54,9 +54,9 @@ class TrackingEventController extends Controller
     }
 
     /**
-     * Quick search for a shipment by tracking number.
-     * Enforces Customer Data Isolation: customers can only locate their own shipments.
-     * Admin and Operator can look up any consignment.
+     * Pencarian cepat pengiriman berdasarkan nomor resi.
+     * Menerapkan Isolasi Data Pelanggan: pelanggan hanya dapat menemukan kargo miliknya.
+     * Admin dan Operator dapat mencari pengiriman kargo mana pun.
      */
     public function track(Request $request): RedirectResponse
     {

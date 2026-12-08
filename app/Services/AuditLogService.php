@@ -9,13 +9,13 @@ use Illuminate\Support\Facades\Auth;
 class AuditLogService
 {
     /**
-     * Record an audit log entry for a model event.
+     * Mencatat entri log audit untuk suatu peristiwa/aksi pada model.
      *
-     * @param string $action Action identifier (e.g. carrier.created, shipment.updated)
-     * @param Model $model The affected Eloquent model
-     * @param array<string, mixed>|null $oldValues Previous attributes/state
-     * @param array<string, mixed>|null $newValues New attributes/state
-     * @param int|null $userId Specific user ID or default to current authenticated user
+     * @param string $action Pengenal aksi (contoh: carrier.created, shipment.updated)
+     * @param Model $model Model Eloquent yang dipengaruhi
+     * @param array<string, mixed>|null $oldValues Nilai atribut sebelum perubahan
+     * @param array<string, mixed>|null $newValues Nilai atribut setelah perubahan
+     * @param int|null $userId ID pengguna atau bawaan ke pengguna yang sedang login
      * @return AuditLog
      */
     public function record(
@@ -36,7 +36,7 @@ class AuditLogService
     }
 
     /**
-     * Static helper for quick audit recording.
+     * Helper statis untuk pencatatan log audit secara ringkas.
      *
      * @param string $action
      * @param Model $model

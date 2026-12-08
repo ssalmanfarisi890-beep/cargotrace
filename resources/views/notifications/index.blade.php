@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="space-y-6 max-w-5xl mx-auto">
-    <!-- Header -->
+    <!-- Header Halaman -->
     <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             <div class="flex items-center space-x-3">
@@ -41,7 +41,7 @@
         @endif
     </div>
 
-    <!-- Notifications Feed -->
+    <!-- Daftar Notifikasi -->
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="divide-y divide-slate-100">
             @forelse($notifications as $notification)
@@ -82,7 +82,7 @@
                         </div>
                     </div>
 
-                    <!-- Actions -->
+                    <!-- Aksi Notifikasi -->
                     <div class="flex items-center space-x-2 self-start sm:self-center">
                         @if(! $notification->is_read)
                             <form action="{{ route('notifications.read', $notification) }}" method="POST">

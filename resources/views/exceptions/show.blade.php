@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="space-y-6 max-w-4xl mx-auto">
-    <!-- Back Navigation & Title -->
+    <!-- Tombol Kembali & Judul Halaman -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
             @if(Auth::user()->isAdmin() || Auth::user()->isOperator())
@@ -57,7 +57,7 @@
         </div>
     </div>
 
-    <!-- Affected Shipment Summary Card -->
+    <!-- Kartu Ringkasan Pengiriman Terkait -->
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
         <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">Konteks Konsinyasi Terkait</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs">
@@ -94,11 +94,11 @@
         </div>
     </div>
 
-    <!-- Incident File Dossier -->
+    <!-- Berkas Dokumen Insiden Kargo -->
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
         <h2 class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3">Catatan Pengamatan Insiden &amp; Log Peristiwa</h2>
 
-        <!-- Description / Historical Notes -->
+        <!-- Deskripsi & Catatan Penanganan -->
         <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 text-xs text-slate-800 font-sans whitespace-pre-line leading-relaxed">
             {{ $exception->description }}
         </div>
@@ -122,7 +122,7 @@
         </div>
     </div>
 
-    <!-- Status Transition & Resolution Form (Admin & Operator only, while not RESOLVED) -->
+    <!-- Formulir Pembaruan Status & Resolusi Kendala (Khusus Admin & Operator, selama belum RESOLVED) -->
     @can('update', $exception)
         @php
             $allowedNext = $exception->status->allowedTransitions();

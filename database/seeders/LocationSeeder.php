@@ -8,7 +8,7 @@ use Illuminate\Database\Seeder;
 class LocationSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * Menjalankan proses seeding data ke database.
      */
     public function run(): void
     {

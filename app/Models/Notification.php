@@ -12,7 +12,7 @@ class Notification extends Model
     use HasFactory;
 
     /**
-     * The attributes that are mass assignable.
+     * Atribut yang dapat diisi secara massal (mass assignable).
      *
      * @var list<string>
      */
@@ -25,7 +25,7 @@ class Notification extends Model
     ];
 
     /**
-     * Get the attributes that should be cast.
+     * Mendapatkan atribut yang harus di-cast ke tipe data tertentu.
      *
      * @return array<string, string>
      */
@@ -37,7 +37,7 @@ class Notification extends Model
     }
 
     /**
-     * User recipient of this notification.
+     * Relasi: Pengguna penerima notifikasi ini.
      */
     public function user(): BelongsTo
     {
@@ -45,7 +45,7 @@ class Notification extends Model
     }
 
     /**
-     * Shipment referenced in this notification, if any.
+     * Relasi: Pengiriman kargo yang dirujuk dalam notifikasi ini, jika ada.
      */
     public function shipment(): BelongsTo
     {

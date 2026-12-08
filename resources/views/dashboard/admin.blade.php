@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="space-y-6">
-    <!-- Header banner -->
+    <!-- Banner Header Dasbor -->
     <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <div class="flex items-center space-x-3">
@@ -30,9 +30,9 @@
         </div>
     </div>
 
-    <!-- Real Statistics Grid with Links -->
+    <!-- Grid Statistik Sistem dengan Tautan Pintas -->
     <div class="grid grid-cols-2 md:grid-cols-6 gap-4">
-        <!-- Total Shipments -->
+        <!-- Total Pengiriman -->
         <a href="{{ route('shipments.index') }}" class="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-[#C59B27]/50 transition-all duration-200 block group">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Total Pengiriman</span>
@@ -48,7 +48,7 @@
             </div>
         </a>
 
-        <!-- Total Carriers -->
+        <!-- Total Mitra Ekspedisi -->
         <a href="{{ route('admin.carriers.index') }}" class="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-[#C59B27]/50 transition-all duration-200 block group">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Mitra Ekspedisi</span>
@@ -64,7 +64,7 @@
             </div>
         </a>
 
-        <!-- Total Locations -->
+        <!-- Total Lokasi & Hub -->
         <a href="{{ route('admin.locations.index') }}" class="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-[#C59B27]/50 transition-all duration-200 block group">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Hub &amp; Pelabuhan</span>
@@ -81,7 +81,7 @@
             </div>
         </a>
 
-        <!-- Delayed Shipments -->
+        <!-- Kargo Mengalami Keterlambatan -->
         <a href="{{ route('shipments.index', ['is_delayed' => 1]) }}" class="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-rose-300 transition-all duration-200 block group">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Peringatan Terlambat</span>
@@ -97,7 +97,7 @@
             </div>
         </a>
 
-        <!-- Total Users -->
+        <!-- Total Pengguna Terdaftar -->
         <a href="{{ route('admin.users.index') }}" class="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-[#C59B27]/50 transition-all duration-200 block group">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Pengguna Terdaftar</span>
@@ -113,7 +113,7 @@
             </div>
         </a>
 
-        <!-- Open Exceptions -->
+        <!-- Kendala Kargo Terbuka (Open Exceptions) -->
         <a href="{{ route('exceptions.index') }}" class="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-rose-300 transition-all duration-200 block group col-span-2 md:col-span-1">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Kendala Aktif (Open)</span>
@@ -132,7 +132,7 @@
         </a>
     </div>
 
-    <!-- Visual Analytics Grid (Chart.js) -->
+    <!-- Analisis Grafik Visual (Chart.js) -->
     <div class="space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
@@ -146,7 +146,7 @@
 
         @if($stats['total_shipments'] > 0)
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Chart 1: Status Distribution -->
+                <!-- Grafik 1: Distribusi Status Pengiriman -->
                 <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col">
                     <div class="pb-3 border-b border-slate-100 flex items-center justify-between mb-2">
                         <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Status Siklus Kargo</h3>
@@ -158,7 +158,7 @@
                     <p class="text-[11px] text-slate-400 text-center mt-3">Proporsi kargo di setiap tahapan status lifecycle.</p>
                 </div>
 
-                <!-- Chart 2: Activity Over Time -->
+                <!-- Grafik 2: Aktivitas Pengiriman Berdasarkan Waktu -->
                 <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col">
                     <div class="pb-3 border-b border-slate-100 flex items-center justify-between mb-2">
                         <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Aktivitas Berdasarkan Waktu</h3>
@@ -170,7 +170,7 @@
                     <p class="text-[11px] text-slate-400 text-center mt-3">Tren volume pengiriman kargo per periode waktu.</p>
                 </div>
 
-                <!-- Chart 3: Operational Summary -->
+                <!-- Grafik 3: Ringkasan Operasional Logistik -->
                 <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col">
                     <div class="pb-3 border-b border-slate-100 flex items-center justify-between mb-2">
                         <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Ringkasan Operasional</h3>
@@ -189,7 +189,7 @@
         @endif
     </div>
 
-    <!-- Recent System-Wide Shipments Table -->
+    <!-- Tabel Pengiriman Kargo Global Terbaru -->
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
             <h2 class="text-base font-bold text-slate-900">Pengiriman Kargo Global Terbaru</h2>
@@ -283,7 +283,7 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     @if($stats['total_shipments'] > 0)
-        // 1. Status Doughnut Chart
+        // 1. Grafik Donat Distribusi Status
         const statusCtx = document.getElementById('statusChartCanvas');
         if (statusCtx) {
             new Chart(statusCtx, {
@@ -314,7 +314,7 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }
 
-        // 2. Activity Over Time Chart
+        // 2. Grafik Batang Aktivitas Berdasarkan Waktu
         const activityCtx = document.getElementById('activityChartCanvas');
         if (activityCtx) {
             new Chart(activityCtx, {
@@ -347,7 +347,7 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }
 
-        // 3. Operational Summary Chart
+        // 3. Grafik Batang Ringkasan Operasional
         const operationalCtx = document.getElementById('operationalChartCanvas');
         if (operationalCtx) {
             new Chart(operationalCtx, {

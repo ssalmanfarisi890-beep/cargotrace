@@ -86,7 +86,7 @@ class ShipmentMapTest extends TestCase
         $customer1 = User::where('email', 'customer1@majujaya.com')->firstOrFail();
         $shipment1 = Shipment::where('tracking_number', 'CT-2026-001')->firstOrFail();
 
-        // CT-2026-001 is owned by Customer 1
+        // CT-2026-001 dimiliki oleh Pelanggan 1
         $this->assertEquals($customer1->id, $shipment1->customer_id);
 
         $response = $this->actingAs($customer1)->get(route('shipments.show', $shipment1));
@@ -107,7 +107,7 @@ class ShipmentMapTest extends TestCase
         $customer1 = User::where('email', 'customer1@majujaya.com')->firstOrFail();
         $shipment3 = Shipment::where('tracking_number', 'CT-2026-003')->firstOrFail();
 
-        // CT-2026-003 belongs to Customer 2, not Customer 1
+        // CT-2026-003 milik Pelanggan 2, bukan Pelanggan 1
         $this->assertNotEquals($customer1->id, $shipment3->customer_id);
 
         $response = $this->actingAs($customer1)->get(route('shipments.show', $shipment3));
@@ -128,13 +128,13 @@ class ShipmentMapTest extends TestCase
         $this->assertTrue($mapData['has_map_data']);
         $this->assertCount(5, $mapData['events']);
 
-        // Check chronological ordering of events
+        // Periksa urutan kronologis titik pantau
         $timestamps = array_map(fn ($e) => $e['event_timestamp'], $mapData['events']);
         $sortedTimestamps = $timestamps;
         sort($sortedTimestamps);
         $this->assertEquals($sortedTimestamps, $timestamps);
 
-        // Check event properties
+        // Periksa properti titik pantau
         foreach ($mapData['events'] as $event) {
             $this->assertArrayHasKey('id', $event);
             $this->assertArrayHasKey('location_name', $event);
@@ -147,13 +147,13 @@ class ShipmentMapTest extends TestCase
             $this->assertIsFloat($event['longitude']);
         }
 
-        // Check latest_location matches the final event (Singapore port terminal)
+        // Pastikan latest_location sesuai dengan titik terakhir (Terminal pelabuhan Singapura)
         $this->assertNotNull($mapData['latest_location']);
         $this->assertEquals('event', $mapData['latest_location']['type']);
         $this->assertFalse($mapData['latest_location']['is_origin_fallback']);
         $this->assertEquals('PSA Singapore Transshipment Gateway', $mapData['latest_location']['location_name']);
 
-        // Check polyline coordinates
+        // Periksa koordinat garis rute (polyline)
         $this->assertCount(5, $mapData['polyline_coordinates']);
     }
 
@@ -167,7 +167,7 @@ class ShipmentMapTest extends TestCase
         $origin = Location::where('city', 'Jakarta')->first();
         $dest = Location::where('city', 'Surabaya')->first();
 
-        // Create a test shipment
+        // Buat data pengiriman uji coba
         $shipment = Shipment::create([
             'tracking_number' => 'CT-2026-TEST-MAP',
             'customer_id' => $admin->id,
@@ -185,7 +185,7 @@ class ShipmentMapTest extends TestCase
             'delay_severity' => DelaySeverity::NONE,
         ]);
 
-        // Event 1: Valid coordinate
+        // Titik 1: Koordinat valid
         TrackingEvent::create([
             'shipment_id' => $shipment->id,
             'location_id' => $origin->id,
@@ -198,7 +198,7 @@ class ShipmentMapTest extends TestCase
             'created_by' => $admin->id,
         ]);
 
-        // Event 2: Null coordinates
+        // Titik 2: Koordinat kosong (null)
         TrackingEvent::create([
             'shipment_id' => $shipment->id,
             'location_id' => null,
@@ -211,7 +211,7 @@ class ShipmentMapTest extends TestCase
             'created_by' => $admin->id,
         ]);
 
-        // Event 3: Out-of-bounds latitude (> 90.0)
+        // Titik 3: Garis lintang di luar batas valid (> 90.0)
         TrackingEvent::create([
             'shipment_id' => $shipment->id,
             'location_id' => null,
@@ -227,12 +227,12 @@ class ShipmentMapTest extends TestCase
         $mapService = app(ShipmentMapService::class);
         $mapData = $mapService->buildMapData($shipment);
 
-        // Assert 1 valid event and 2 skipped events
+        // Pastikan terdapat 1 titik valid dan 2 titik dilewati
         $this->assertCount(1, $mapData['events']);
         $this->assertEquals(2, $mapData['skipped_events_count']);
         $this->assertTrue($mapData['has_map_data']);
 
-        // Assert web rendering displays the skipped events notice
+        // Pastikan tampilan web menampilkan pemberitahuan titik dilewati
         $response = $this->actingAs($admin)->get(route('shipments.show', $shipment));
         $response->assertStatus(200);
         $response->assertSee('2 tracking event tanpa koordinat valid dilewati dari peta.');
@@ -246,7 +246,7 @@ class ShipmentMapTest extends TestCase
         $admin = User::where('role', UserRole::ADMIN)->first();
         $carrier = Carrier::first();
 
-        // Create locations with coordinates outside valid GPS bounds (-90..90, -180..180)
+        // Buat data lokasi dengan koordinat di luar rentang valid GPS (-90..90, -180..180)
         $noCoordOrigin = Location::create([
             'name' => 'Unmapped Virtual Origin',
             'city' => 'Digital City',
@@ -280,7 +280,7 @@ class ShipmentMapTest extends TestCase
             'delay_severity' => DelaySeverity::NONE,
         ]);
 
-        // No tracking events added, locations have invalid coords
+        // Tidak ada titik pantau, dan lokasi memiliki koordinat tidak valid
         $mapService = app(ShipmentMapService::class);
         $mapData = $mapService->buildMapData($shipmentNoCoords);
 
@@ -288,7 +288,7 @@ class ShipmentMapTest extends TestCase
         $this->assertNull($mapData['latest_location']);
         $this->assertEmpty($mapData['events']);
 
-        // Web request must return HTTP 200 without 500 error, and show fallback empty state
+        // Permintaan web harus mengembalikan HTTP 200 tanpa error 500, dan menampilkan fallback kondisi kosong
         $response = $this->actingAs($admin)->get(route('shipments.show', $shipmentNoCoords));
 
         $response->assertStatus(200);

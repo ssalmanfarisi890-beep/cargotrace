@@ -12,7 +12,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 class LocationController extends Controller
 {
     /**
-     * Display a listing of registered locations.
+     * Menampilkan daftar lokasi/hub yang terdaftar.
      */
     public function index(): AnonymousResourceCollection
     {
@@ -22,7 +22,7 @@ class LocationController extends Controller
     }
 
     /**
-     * Store a newly created location (Admin only).
+     * Menyimpan data lokasi/hub baru (khusus Admin).
      */
     public function store(StoreLocationRequest $request): JsonResponse
     {

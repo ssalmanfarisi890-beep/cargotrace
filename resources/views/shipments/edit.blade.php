@@ -52,7 +52,7 @@
         @csrf
         @method('PUT')
 
-        <!-- Status & Milestone Controls -->
+        <!-- Kontrol Status & Titik Milestone Kargo -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
             <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 border-b border-slate-100 pb-2">
                 Status Operasional &amp; Tahapan Pengiriman
@@ -98,7 +98,7 @@
         </div>
 
         @if($isEarlyStage)
-            <!-- Route & Customer Assignment -->
+            <!-- Penugasan Rute & Pelanggan -->
             <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
                 <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 border-b border-slate-100 pb-2">
                     Rute Perjalanan &amp; Penetapan Pelanggan
@@ -175,7 +175,7 @@
                 </div>
             </div>
 
-            <!-- Items Section (Editable in Early Stage) -->
+            <!-- Bagian Daftar Barang (Dapat diedit pada tahap awal) -->
             <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-2">
                     <div>
@@ -254,7 +254,7 @@
                 </div>
             </div>
         @else
-            <!-- Non-early stage: Expected arrival only for schedule recalculation -->
+            <!-- Tahap lanjutan: Hanya estimasi waktu tiba yang dapat disesuaikan untuk kalkulasi ulang jadwal -->
             <input type="hidden" name="expected_arrival" value="{{ $shipment->expected_arrival ? $shipment->expected_arrival->format('Y-m-d\TH:i') : '' }}">
         @endif
 

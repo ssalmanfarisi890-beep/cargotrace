@@ -8,17 +8,17 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Menjalankan migration (membuat tabel/kolom ke database).
      */
     public function up(): void
     {
         Schema::create('shipment_exceptions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('shipment_id')->constrained('shipments')->onDelete('cascade');
-            $table->string('exception_type')->index(); // ExceptionType
+            $table->string('exception_type')->index(); // Jenis Kendala (ExceptionType)
             $table->text('description');
-            $table->string('severity')->index(); // DelaySeverity
-            $table->string('status')->default(ExceptionStatus::OPEN->value)->index(); // ExceptionStatus
+            $table->string('severity')->index(); // Tingkat Keparahan Keterlambatan (DelaySeverity)
+            $table->string('status')->default(ExceptionStatus::OPEN->value)->index(); // Status Penanganan Kendala (ExceptionStatus)
             $table->foreignId('created_by')->constrained('users')->onDelete('restrict');
             $table->foreignId('resolved_by')->nullable()->constrained('users')->nullOnDelete();
             $table->dateTime('resolved_at')->nullable();
@@ -29,7 +29,7 @@ return new class extends Migration
     }
 
     /**
-     * Reverse the migrations.
+     * Membatalkan migration (menghapus tabel/kolom dari database).
      */
     public function down(): void
     {

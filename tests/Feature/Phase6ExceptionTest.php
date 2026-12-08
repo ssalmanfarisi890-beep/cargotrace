@@ -40,21 +40,21 @@ class Phase6ExceptionTest extends TestCase
     }
 
     /**
-     * Test ExceptionStatus lifecycle allowedTransitions and canTransitionTo rules.
+     * Menguji alur status siklus kendala (ExceptionStatus) dan aturan validasi perubahannya.
      */
     public function test_exception_status_lifecycle_rules(): void
     {
-        // OPEN can transition to INVESTIGATING and RESOLVED
+        // Status OPEN dapat beralih ke INVESTIGATING dan RESOLVED
         $this->assertTrue(ExceptionStatus::OPEN->canTransitionTo(ExceptionStatus::INVESTIGATING));
         $this->assertTrue(ExceptionStatus::OPEN->canTransitionTo(ExceptionStatus::RESOLVED));
         $this->assertFalse(ExceptionStatus::OPEN->canTransitionTo(ExceptionStatus::OPEN));
 
-        // INVESTIGATING can transition to RESOLVED only
+        // Status INVESTIGATING hanya dapat beralih ke RESOLVED
         $this->assertTrue(ExceptionStatus::INVESTIGATING->canTransitionTo(ExceptionStatus::RESOLVED));
         $this->assertFalse(ExceptionStatus::INVESTIGATING->canTransitionTo(ExceptionStatus::OPEN));
         $this->assertFalse(ExceptionStatus::INVESTIGATING->canTransitionTo(ExceptionStatus::INVESTIGATING));
 
-        // RESOLVED is terminal (no transitions allowed)
+        // Status RESOLVED bersifat final (tidak boleh berpindah lagi)
         $this->assertEmpty(ExceptionStatus::RESOLVED->allowedTransitions());
         $this->assertFalse(ExceptionStatus::RESOLVED->canTransitionTo(ExceptionStatus::OPEN));
         $this->assertFalse(ExceptionStatus::RESOLVED->canTransitionTo(ExceptionStatus::INVESTIGATING));
@@ -62,7 +62,7 @@ class Phase6ExceptionTest extends TestCase
     }
 
     /**
-     * Test admin and operator can access exception index with search and filters, while customer is denied (403).
+     * Menguji admin dan operator dapat mengakses daftar kendala dengan filter, sementara pelanggan ditolak (403).
      */
     public function test_exception_index_authorization_and_filtering(): void
     {
@@ -70,22 +70,22 @@ class Phase6ExceptionTest extends TestCase
         $operator = User::where('role', UserRole::OPERATOR)->first();
         $customer = User::where('role', UserRole::CUSTOMER)->first();
 
-        // Customer is forbidden (403)
+        // Pelanggan dilarang mengakses (403)
         $response = $this->actingAs($customer)->get(route('exceptions.index'));
         $response->assertStatus(403);
 
-        // Operator can access index
+        // Operator dapat mengakses halaman indeks kendala
         $response = $this->actingAs($operator)->get(route('exceptions.index'));
         $response->assertStatus(200);
         $response->assertSee('Cargo Exceptions Registry');
 
-        // Admin can access and filter by status
+        // Admin dapat mengakses dan menyaring berdasarkan status
         $response = $this->actingAs($admin)->get(route('exceptions.index', [
             'status' => ExceptionStatus::OPEN->value,
         ]));
         $response->assertStatus(200);
 
-        // Filter by tracking number
+        // Saring berdasarkan nomor resi
         $seededException = ShipmentException::first();
         $trackingNumber = $seededException->shipment->tracking_number;
 
@@ -97,7 +97,7 @@ class Phase6ExceptionTest extends TestCase
     }
 
     /**
-     * Test exception creation via service: sets OPEN status, logs audit, and does NOT alter current_eta.
+     * Menguji pembuatan kendala via service: status awal OPEN, mencatat audit, dan TIDAK mengubah current_eta.
      */
     public function test_exception_creation_preserves_shipment_eta_and_records_audit(): void
     {
@@ -124,11 +124,11 @@ class Phase6ExceptionTest extends TestCase
         $this->assertNull($exception->resolved_by);
         $this->assertNull($exception->resolved_at);
 
-        // Verify current_eta was NOT altered
+        // Pastikan current_eta tidak mengalami perubahan
         $shipment->refresh();
         $this->assertEquals($originalEta, $shipment->current_eta?->toDateTimeString());
 
-        // Verify audit log
+        // Pastikan log audit tercatat
         $this->assertDatabaseHas('audit_logs', [
             'action' => 'exception.created',
             'auditable_type' => ShipmentException::class,
@@ -138,7 +138,7 @@ class Phase6ExceptionTest extends TestCase
     }
 
     /**
-     * Test controller store endpoint: Operator can create exception, Customer is blocked (403).
+     * Menguji endpoint penyimpanan kendala: Operator diizinkan, Customer diblokir (403).
      */
     public function test_store_exception_controller_authorization_and_validation(): void
     {
@@ -146,7 +146,7 @@ class Phase6ExceptionTest extends TestCase
         $customer = User::where('role', UserRole::CUSTOMER)->first();
         $shipment = Shipment::first();
 
-        // Customer cannot create exception
+        // Pelanggan tidak dapat mencatat kendala
         $response = $this->actingAs($customer)->post(route('shipments.exceptions.store', $shipment), [
             'exception_type' => ExceptionType::CUSTOMS_HOLD->value,
             'severity' => DelaySeverity::HIGH->value,
@@ -154,7 +154,7 @@ class Phase6ExceptionTest extends TestCase
         ]);
         $response->assertStatus(403);
 
-        // Operator creates exception successfully
+        // Operator berhasil mencatat kendala
         $response = $this->actingAs($operator)->post(route('shipments.exceptions.store', $shipment), [
             'exception_type' => ExceptionType::CUSTOMS_HOLD->value,
             'severity' => DelaySeverity::HIGH->value,
@@ -174,7 +174,7 @@ class Phase6ExceptionTest extends TestCase
     }
 
     /**
-     * Test full lifecycle transitions: OPEN -> INVESTIGATING -> RESOLVED.
+     * Menguji transisi status siklus penuh: OPEN -> INVESTIGATING -> RESOLVED.
      */
     public function test_exception_lifecycle_progression_and_resolution(): void
     {
@@ -193,7 +193,7 @@ class Phase6ExceptionTest extends TestCase
             $operator
         );
 
-        // Transition 1: OPEN -> INVESTIGATING
+        // Transisi 1: OPEN -> INVESTIGATING
         $service->updateStatus(
             $exception,
             ExceptionStatus::INVESTIGATING,
@@ -207,7 +207,7 @@ class Phase6ExceptionTest extends TestCase
         $this->assertStringContainsString('Carrier operations team is verifying', $exception->description);
         $this->assertNull($exception->resolved_by);
 
-        // Transition 2: INVESTIGATING -> RESOLVED
+        // Transisi 2: INVESTIGATING -> RESOLVED
         $service->updateStatus(
             $exception,
             ExceptionStatus::RESOLVED,
@@ -222,7 +222,7 @@ class Phase6ExceptionTest extends TestCase
         $this->assertStringContainsString('[Resolved on', $exception->description);
         $this->assertStringContainsString('Amended documentation received', $exception->description);
 
-        // Verify audit logs for both status updates
+        // Pastikan log audit tercatat untuk kedua pembaruan status
         $this->assertDatabaseHas('audit_logs', [
             'action' => 'exception.status_updated',
             'auditable_type' => ShipmentException::class,
@@ -239,7 +239,7 @@ class Phase6ExceptionTest extends TestCase
     }
 
     /**
-     * Test that invalid lifecycle transitions throw ValidationException.
+     * Menguji bahwa transisi status yang tidak valid memicu ValidationException.
      */
     public function test_invalid_lifecycle_transition_throws_validation_exception(): void
     {
@@ -257,17 +257,17 @@ class Phase6ExceptionTest extends TestCase
             $operator
         );
 
-        // Resolve directly (allowed: OPEN -> RESOLVED)
+        // Penyelesaian langsung (diizinkan: OPEN -> RESOLVED)
         $service->updateStatus($exception, ExceptionStatus::RESOLVED, 'Repacked and inspected.', $operator);
         $this->assertEquals(ExceptionStatus::RESOLVED, $exception->status);
 
-        // Attempt invalid: RESOLVED -> OPEN
+        // Percobaan tidak valid: RESOLVED -> OPEN
         $this->expectException(ValidationException::class);
         $service->updateStatus($exception, ExceptionStatus::OPEN, 'Reopening issue', $operator);
     }
 
     /**
-     * Test policy blocks updating an already RESOLVED exception.
+     * Menguji bahwa kebijakan (policy) mencegah pengubahan kendala yang sudah RESOLVED.
      */
     public function test_updating_resolved_exception_is_denied_by_policy(): void
     {
@@ -297,8 +297,8 @@ class Phase6ExceptionTest extends TestCase
     }
 
     /**
-     * Test customer access isolation on exception show view.
-     * Customer can view own exception; Customer cannot view another customer's exception.
+     * Menguji isolasi akses pelanggan pada halaman detail kendala.
+     * Pelanggan dapat melihat kendala kargo miliknya; dilarang melihat kargo pelanggan lain.
      */
     public function test_customer_isolation_on_exception_details(): void
     {
@@ -306,7 +306,7 @@ class Phase6ExceptionTest extends TestCase
         $customer1 = $customers[0];
         $customer2 = $customers[1];
 
-        // Find or create exception belonging to customer 1's shipment
+        // Temukan atau buat kendala milik kargo Pelanggan 1
         $shipment1 = Shipment::where('customer_id', $customer1->id)->first();
         $exception1 = ShipmentException::create([
             'shipment_id' => $shipment1->id,
@@ -317,20 +317,20 @@ class Phase6ExceptionTest extends TestCase
             'created_by' => $customer1->id,
         ]);
 
-        // Customer 1 can view own exception
+        // Pelanggan 1 dapat melihat kendala miliknya
         $response = $this->actingAs($customer1)->get(route('exceptions.show', $exception1));
         $response->assertStatus(200);
         $response->assertSee('Random container security check.');
-        // Customer should NOT see the status update form
+        // Pelanggan tidak boleh melihat formulir pengubahan status
         $response->assertDontSee('Update Exception Lifecycle');
 
-        // Customer 2 cannot view customer 1's exception (403)
+        // Pelanggan 2 tidak dapat melihat kendala Pelanggan 1 (403)
         $response = $this->actingAs($customer2)->get(route('exceptions.show', $exception1));
         $response->assertStatus(403);
     }
 
     /**
-     * Test UI integration: Shipment details renders exceptions table and report form for staff, read-only for customer.
+     * Menguji antarmuka: Detail kargo menampilkan tabel kendala dan form pelaporan untuk staf, hanya-baca untuk pelanggan.
      */
     public function test_shipment_details_renders_exceptions_and_authorizes_report_form(): void
     {
@@ -338,7 +338,7 @@ class Phase6ExceptionTest extends TestCase
         $shipment = Shipment::with('customer')->first();
         $customer = $shipment->customer;
 
-        // Create an exception on this shipment
+        // Buat kendala pada pengiriman ini
         ShipmentException::create([
             'shipment_id' => $shipment->id,
             'exception_type' => ExceptionType::WEATHER_DELAY,
@@ -348,13 +348,13 @@ class Phase6ExceptionTest extends TestCase
             'created_by' => $operator->id,
         ]);
 
-        // Operator sees the exception and the Log Exception form
+        // Operator melihat kendala dan form pencatatan kendala
         $response = $this->actingAs($operator)->get(route('shipments.show', $shipment));
         $response->assertStatus(200);
         $response->assertSee('Tropical cyclone warning disrupts routing.');
         $response->assertSee('Log Cargo Exception');
 
-        // Customer sees the exception but does NOT see the Log Exception form
+        // Pelanggan melihat kendala tetapi TIDAK melihat form pencatatan kendala
         $response = $this->actingAs($customer)->get(route('customer.shipments.show', $shipment));
         $response->assertStatus(200);
         $response->assertSee('Tropical cyclone warning disrupts routing.');
@@ -362,19 +362,19 @@ class Phase6ExceptionTest extends TestCase
     }
 
     /**
-     * Test dashboards accurately display open exceptions count.
+     * Menguji dasbor menampilkan jumlah kendala yang masih terbuka dengan akurat.
      */
     public function test_dashboard_displays_open_exceptions_count(): void
     {
         $admin = User::where('role', UserRole::ADMIN)->first();
         $operator = User::where('role', UserRole::OPERATOR)->first();
 
-        // Admin dashboard
+        // Dasbor Admin
         $response = $this->actingAs($admin)->get(route('admin.dashboard'));
         $response->assertStatus(200);
         $response->assertSee('Open Exceptions');
 
-        // Operator dashboard
+        // Dasbor Operator
         $response = $this->actingAs($operator)->get(route('operator.dashboard'));
         $response->assertStatus(200);
         $response->assertSee('Open Exceptions');

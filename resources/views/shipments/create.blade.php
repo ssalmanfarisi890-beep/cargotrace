@@ -28,7 +28,7 @@
     <form action="{{ route('shipments.store') }}" method="POST" id="shipmentForm" class="space-y-6">
         @csrf
 
-        <!-- 1. Customer & Carrier Selection -->
+        <!-- 1. Pemilihan Pelanggan & Mitra Ekspedisi -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
             <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 border-b border-slate-100 pb-2">
                 1. Penetapan Pelanggan &amp; Ekspedisi
@@ -66,7 +66,7 @@
             </div>
         </div>
 
-        <!-- 2. Transit Route & Schedule -->
+        <!-- 2. Rute Perjalanan & Jadwal Keberangkatan -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
             <h2 class="text-sm font-bold uppercase tracking-wider text-slate-700 border-b border-slate-100 pb-2">
                 2. Rute Perjalanan &amp; Jadwal Transit
@@ -137,7 +137,7 @@
             </div>
         </div>
 
-        <!-- 3. Cargo Items Dynamic Table -->
+        <!-- 3. Tabel Dinamis Barang Kargo -->
         <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-4">
             <div class="flex items-center justify-between border-b border-slate-100 pb-2">
                 <div>
@@ -215,7 +215,7 @@
                 </table>
             </div>
 
-            <!-- Total Weight Live Indicator -->
+            <!-- Indikator Total Berat Kargo Otomatis -->
             <div class="flex items-center justify-between p-3.5 rounded-lg bg-[#0B1F3A]/5 border border-[#0B1F3A]/15 text-xs">
                 <span class="font-semibold text-[#0B1F3A]">Total Berat Konsinyasi Terhitung (Jumlah Seluruh Baris):</span>
                 <span class="text-sm font-bold font-mono text-[#0B1F3A]" id="liveTotalWeight">0.00 kg</span>
@@ -301,7 +301,7 @@
         document.getElementById('liveTotalWeight').textContent = grandTotal.toFixed(2) + ' kg';
     }
 
-    // Initial calculation on load
+    // Perhitungan awal saat halaman dimuat
     document.addEventListener('DOMContentLoaded', recalcTotals);
 </script>
 @endsection

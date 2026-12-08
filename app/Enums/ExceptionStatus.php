@@ -9,7 +9,7 @@ enum ExceptionStatus: string
     case RESOLVED = 'RESOLVED';
 
     /**
-     * Get an array of all values.
+     * Mendapatkan array berisi semua nilai enum.
      *
      * @return array<string>
      */
@@ -19,7 +19,7 @@ enum ExceptionStatus: string
     }
 
     /**
-     * Human-readable label.
+     * Label teks yang mudah dibaca oleh pengguna.
      */
     public function label(): string
     {
@@ -31,7 +31,7 @@ enum ExceptionStatus: string
     }
 
     /**
-     * Get valid next statuses for transition.
+     * Mendapatkan daftar status berikutnya yang valid untuk transisi status.
      *
      * @return array<ExceptionStatus>
      */
@@ -45,7 +45,7 @@ enum ExceptionStatus: string
     }
 
     /**
-     * Check if transition to next status is permitted.
+     * Memeriksa apakah transisi ke status berikutnya diizinkan.
      */
     public function canTransitionTo(ExceptionStatus|string $next): bool
     {

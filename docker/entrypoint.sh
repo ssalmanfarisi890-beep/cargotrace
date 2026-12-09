@@ -3,10 +3,22 @@ set -euo pipefail
 
 cd /var/www/html
 
-# Sesuaikan port Apache dengan environment PORT dari Render (default 10000)
+# Sesuaikan port Apache dengan environment PORT dari Render/Railway (default 10000)
 APACHE_PORT="${PORT:-10000}"
-sed -i "s/Listen 80/Listen ${APACHE_PORT}/g" /etc/apache2/ports.conf
-sed -i "s/<VirtualHost \*:80>/<VirtualHost *:${APACHE_PORT}>/g" /etc/apache2/sites-available/000-default.conf
+sed -i "s/^Listen [0-9][0-9]*/Listen ${APACHE_PORT}/g" /etc/apache2/ports.conf
+sed -i "s/<VirtualHost \*:[0-9][0-9]*>/<VirtualHost *:${APACHE_PORT}>/g" /etc/apache2/sites-available/000-default.conf
+
+# Normalisasi APP_URL jika terdapat spasi, tanda kutip, atau prefiks 'APP_URL=' yang tidak sengaja tersalin
+if [ -n "${APP_URL:-}" ]; then
+    CLEAN_APP_URL=$(printf '%s' "${APP_URL}" | sed -E "s/^[[:space:]\"']+|[[:space:]\"']+$//g; s/^APP_URL=[[:space:]\"']*//i; s/[[:space:]]+//g; s|/+$||")
+    if [ -n "${CLEAN_APP_URL}" ] && ! printf '%s' "${CLEAN_APP_URL}" | grep -qE '^[a-zA-Z][a-zA-Z0-9+.-]*://'; then
+        CLEAN_APP_URL="https://${CLEAN_APP_URL}"
+    fi
+    if [ "${CLEAN_APP_URL}" != "${APP_URL}" ]; then
+        echo "Notice: Normalized malformed APP_URL before booting Laravel." >&2
+    fi
+    export APP_URL="${CLEAN_APP_URL:-http://localhost}"
+fi
 
 # Pastikan direktori writable selalu tersedia pada filesystem ephemeral
 mkdir -p \

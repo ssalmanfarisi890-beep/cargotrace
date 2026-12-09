@@ -52,7 +52,7 @@ return [
     |
     */
 
-    'url' => env('APP_URL', 'http://localhost'),
+    'url' => rtrim(preg_replace('/^APP_URL\s*=\s*/i', '', trim((string) env('APP_URL', 'http://localhost'), " \t\n\r\0\x0B\"'")) ?: 'http://localhost', '/'),
 
     /*
     |--------------------------------------------------------------------------
